@@ -87,6 +87,14 @@ class RolesPermissionsApiTest extends TestCase
         $this->assertContains('stock.manage', $barManager);
         $this->assertNotContains('restaurant.orders.impute', $barManager);
 
+        // Chambres (DEC-016) : fiche réservée admin + gérant ; état ouvert à la réception.
+        $this->assertContains('rooms.manage', $manager);
+        $this->assertContains('rooms.status', $manager);
+        $this->assertContains('rooms.view', $reception);
+        $this->assertContains('rooms.status', $reception);
+        $this->assertNotContains('rooms.manage', $reception);
+        $this->assertNotContains('rooms.view', $waiter);
+
         // Responsable cuisine : uniquement la préparation cuisine.
         $this->assertSame(['restaurant.kitchen.update'], $grants('kitchen_manager'));
     }

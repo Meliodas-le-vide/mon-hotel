@@ -23,6 +23,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-013 | Journal d'audit du lot 1 | Comptes, rôles/permissions, connexions (succès et échecs) ; jamais de mot de passe ni de jeton | Propriétaire du projet | 26/12/2026 |
 | DEC-014 | Routes, écrans et dépendances du frontend (lot 1) | `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde de la référence | Propriétaire du projet | 26/12/2026 |
 | DEC-015 | Chambres réelles du lot 2 (Q01) | Noms réels uniques répartis en 2 catégories de 10, 4 états, tarifs du §5.3 | Propriétaire du projet | 26/12/2026 |
+| DEC-016 | Droits sur les chambres et règle de l'état « Occupée » | `rooms.manage` (admin, gérant), `rooms.status` (admin, gérant, réception) ; « Occupée » non manuel | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -178,9 +179,24 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
     - Catégorie 2 (« En haut ») : Horaire 1h 5 000 ; 2h 10 000 ; 3h 15 000 ; Repos 15 000 ; Nuit 15 000 ; Séjour 24h 20 000 FCFA.
   - Les plages horaires des formules « Repos » et « Nuit » (Q02, Q03) restent **non tranchées** : aucun calcul automatique de plage au lot 2, la grille est consultée par catégorie ; le moteur tarifaire et la bascule automatique (Option C) viendront avec les séjours (lot 4).
 - **Conséquence sur les questions ouvertes :** **Q01 est close** (données réelles fournies). Q02, Q03 et Q20 restent ouvertes.
-- **Point à confirmer avant le codage du lot 2 :** quelle(s) permission(s) pour **renommer / modifier une chambre** et pour **changer son état** (proposition : nouvelle permission granulaire `rooms.manage` pour la modification et le changement d'état, accordée à l'administrateur et au gérant, la réception conservant `rooms.view` en lecture seule — à valider par le propriétaire du projet).
+- **Point à confirmer avant le codage du lot 2, tranché par DEC-016 :** les permissions de modification d'une chambre (`rooms.manage`) et de changement d'état (`rooms.status`), ainsi que la règle de l'état « Occupée ».
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §2.3, §5.1, §5.2, §5.3, RG005, RG006, §15.3, §18, §24 (Q01).
+
+## DEC-016 — Droits sur les chambres et règle de l'état « Occupée » (lot 2)
+
+- **Question :** qui peut renommer / modifier une chambre et changer son état opérationnel ? L'état « Occupée » peut-il être choisi ou modifié à la main ?
+- **Options étudiées :** une seule permission `rooms.manage` pour la fiche et le changement d'état (réception en lecture seule) ; deux permissions distinctes `rooms.manage` (fiche) et `rooms.status` (état) — option retenue et corrigée par le propriétaire du projet.
+- **Décision retenue :**
+  - **`rooms.view`** (consulter les chambres et les tarifs par catégorie) : comme prévu dans la matrice §2.3 — administrateur, gérant, réceptionniste.
+  - **`rooms.manage`** (renommer, changer la catégorie, activer ou désactiver une chambre) : **administrateur et gérant**.
+  - **`rooms.status`** (changer l'état opérationnel d'une chambre) : **administrateur, gérant et réceptionniste**.
+  - **L'état « Occupée » ne se choisit pas à la main** : il proviendra du check-in au lot 4. L'API refuse une demande de passage à l'état `occupee` (422, message explicite en français).
+  - **Une chambre dont l'état courant est « Occupée » ne peut pas changer d'état manuellement** : l'API refuse toute demande (422) ; son état sera mis à jour par les opérations de séjour au lot 4.
+  - Les modifications de chambre et les changements d'état sont **audités** (`room.updated`, `room.status_updated` — §18) et contrôlés côté backend par les permissions granulaires (DEC-012).
+  - Les deux nouvelles permissions sont ajoutées au catalogue (module « Chambres », 19 permissions au total) et attribuées par le seeder selon les règles ci-dessus ; l'administrateur les reçoit avec l'ensemble du catalogue.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §2.3, §5.1, §5.2, §18, §24 (Q01) ; complète DEC-015 et DEC-012.
 
 ---
 

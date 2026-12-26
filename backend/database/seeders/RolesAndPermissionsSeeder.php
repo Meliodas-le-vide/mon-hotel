@@ -58,6 +58,8 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         return [
             'rooms.view' => ['label' => 'Consulter les chambres', 'module' => 'Chambres'],
+            'rooms.manage' => ['label' => 'Modifier une chambre (nom, catégorie, activation)', 'module' => 'Chambres'],
+            'rooms.status' => ['label' => 'Changer l’état d’une chambre', 'module' => 'Chambres'],
             'reservations.manage' => ['label' => 'Créer ou modifier une réservation', 'module' => 'Réservations'],
             'stays.checkin_checkout' => ['label' => 'Effectuer un check-in ou un check-out', 'module' => 'Séjours'],
             'rates.manage' => ['label' => 'Modifier les tarifs', 'module' => 'Tarifs'],
@@ -88,6 +90,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'admin' => array_keys(self::permissions()),
             'manager' => [
                 'rooms.view',
+                'rooms.manage',
+                'rooms.status',
                 'reservations.manage',
                 'stays.checkin_checkout',
                 'rates.manage',
@@ -105,6 +109,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ],
             'reception' => [
                 'rooms.view',
+                'rooms.status',
                 'reservations.manage',
                 'stays.checkin_checkout',
                 'clients.manage',

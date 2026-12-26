@@ -1,6 +1,6 @@
-# Modèle de données — Mon Hôtel (lot 1)
+# Modèle de données — Mon Hôtel (lots 1 et 2, backend)
 
-État réel de la base de données à la fin du **lot 1 (backend)** : comptes, rôles, permissions et journal d'audit. Les tables métier des lots suivants (chambres, clients, réservations, séjours, factures, stocks…) ne sont pas encore créées ; le modèle cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md).
+État réel de la base de données à la fin du **backend du lot 2** : socle, comptes, rôles, permissions, journal d'audit et **chambres, catégories et grille tarifaire**. Les tables métier des lots suivants (clients, réservations, séjours, factures, stocks…) ne sont pas encore créées ; le modèle cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md).
 
 ## 1. Principes
 
@@ -36,7 +36,7 @@ Six rôles seedés, aucun rôle personnalisé : `admin` (Administrateur), `manag
 
 ### 3.3 `permissions` — permissions granulaires (§2.3)
 
-`id`, `code` (unique, ex. `users.manage`), `label`, `module`, `created_at`, `updated_at`. 17 permissions seedées (catalogue dans [`API.md`](API.md) §7, source : `RolesAndPermissionsSeeder::permissions()`).
+`id`, `code` (unique, ex. `users.manage`), `label`, `module`, `created_at`, `updated_at`. 19 permissions seedées (catalogue dans [`API.md`](API.md) §8, source : `RolesAndPermissionsSeeder::permissions()`), dont `rooms.manage` et `rooms.status` ajoutées au lot 2 (DEC-016).
 
 ### 3.4 `role_permission` — permissions d'un rôle
 
@@ -63,13 +63,24 @@ Six rôles seedés, aucun rôle personnalisé : `admin` (Administrateur), `manag
 
 Le journal est **en lecture seule** : le modèle `AuditLog` refuse toute mise à jour ou suppression (exception), et aucune route d'écriture n'existe. Il n'est pas purgé (DEC-013).
 
+### 3.7 `room_categories`, `rooms`, `room_rates` — chambres (lot 2, DEC-015, §15.3)
+
+| Table | Colonnes | Règles |
+| --- | --- | --- |
+| `room_categories` | `id`, `code` (unique, 20), `name` (100), `description` (nullable), `created_at`, `updated_at` | Deux catégories fixes : `cat-1` « En bas » et `cat-2` « En haut » |
+| `rooms` | `id`, `room_category_id` (FK `room_categories`), `name` (**unique**, 100), `floor_or_area` (50), `description` (nullable), `operational_status` (20, défaut `libre`, indexé), `is_active` (booléen, défaut `true`), `created_at`, `updated_at` | **20 chambres réelles** identifiées par leur **nom** unique (accents et apostrophes respectés : Ouélé, M'Bahiakro, Grand Alépé…) ; le nom unique réalise le « numéro unique » du §5.1. États : `libre`, `occupee`, `a_nettoyer`, `en_maintenance` (énumération `RoomOperationalStatus`) ; « Occupée » n'est jamais saisi à la main (DEC-016) |
+| `room_rates` | `id`, `room_category_id` (FK), `rate_type` (30), `label` (80), `duration_value` (nullable), `duration_unit` (nullable : `hour`/`day`), `amount` (FCFA), `valid_from` (date), `valid_until` (nullable), `created_at`, `updated_at` — **unique** (`room_category_id`, `rate_type`) | Grille validée du §5.3 (RG005/RG006) : 6 formules par catégorie (`horaire_1h`, `horaire_2h`, `horaire_3h`, `repos`, `nuit`, `sejour_24h`) ; date d'entrée en vigueur initiale : 26/12/2026 |
+
+
 ## 4. Seeders du lot 1
 
 | Seeder | Contenu | Remarques |
 | --- | --- | --- |
-| `RolesAndPermissionsSeeder` | 6 rôles, 17 permissions, matrice d'attribution initiale (§2.3) | Idempotent (`updateOrCreate` + `sync`) ; les cellules « Selon autorisation » / « Non ou limité » ne sont pas accordées ; aucune permission d'imputation pour le bar (DEC-009) |
+| `RolesAndPermissionsSeeder` | 6 rôles, 19 permissions, matrice d'attribution initiale (§2.3, DEC-016) | Idempotent (`updateOrCreate` + `sync`) ; les cellules « Selon autorisation » / « Non ou limité » ne sont pas accordées ; aucune permission d'imputation pour le bar (DEC-009) ; `rooms.manage` pour admin + gérant, `rooms.status` pour admin + gérant + réception |
+| `RoomCategoriesSeeder` | 2 catégories + 12 tarifs (§5.3) | Idempotent (`updateOrCreate` par code et par `(catégorie, rate_type)`) ; montants du §5.3 non modifiables sans décision |
+| `RoomsSeeder` | Les 20 chambres réelles (DEC-015), état initial `libre`, actives, zone = nom de la catégorie | Idempotent en création (`firstOrCreate` par nom) : relancer le seeder ne modifie pas une chambre existante (nom, catégorie, état, activation) ; nécessite `RoomCategoriesSeeder` avant |
 | `DemoUsersSeeder` | Un compte fictif **local** par rôle : `admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine` | Mots de passe lus dans `backend/.env` (`DEMO_ADMIN_PASSWORD`, `DEMO_MANAGER_PASSWORD`, `DEMO_RECEPTION_PASSWORD`, `DEMO_WAITER_PASSWORD`, `DEMO_BAR_MANAGER_PASSWORD`, `DEMO_KITCHEN_MANAGER_PASSWORD`), variables vides dans `.env.example`. Jamais écrits dans Git ni dans la documentation. Un compte dont la variable est vide n'est pas créé ; le seeder ne crée rien en production. `must_change_password = true` : changement obligatoire à la première connexion |
-| `DatabaseSeeder` | Appelle les deux seeders ci-dessus | Remplace l'ancien compte de test Laravel `test@example.com` |
+| `DatabaseSeeder` | Appelle `RolesAndPermissionsSeeder`, `RoomCategoriesSeeder`, `RoomsSeeder` puis `DemoUsersSeeder` | Remplace l'ancien compte de test Laravel `test@example.com` |
 
 ## 5. Commandes utiles
 
@@ -85,5 +96,5 @@ Set-Location C:\laragon\www\mon-hotel\backend
 
 ## 6. Ce qui reste à modéliser (lots suivants)
 
-Le §15 du cahier des charges décrit le modèle cible : employés et clients, hôtel (chambres, catégories, tarifs, réservations, séjours), restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, paramètres et FNE. Les questions ouvertes du §24 ne doivent pas être tranchées par hypothèse : Q01 (numéros et catégories des chambres), Q04 (réservation multi-chambres), Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), etc. Chaque table créée sera ajoutée à ce document avec ses contraintes et sa migration.
+Le §15 du cahier des charges décrit le modèle cible. Restent à modéliser : employés et clients, réservations et séjours, restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, paramètres et FNE. Les questions ouvertes du §24 ne doivent pas être tranchées par hypothèse : Q04 (réservation multi-chambres), Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), etc. La Q01 (numéros et catégories des chambres) est close par DEC-015 : les chambres portent des noms réels uniques. Chaque table créée sera ajoutée à ce document avec ses contraintes et sa migration.
 

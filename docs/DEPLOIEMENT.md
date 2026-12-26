@@ -61,7 +61,7 @@ Copy-Item .env.example .env          # uniquement si backend/.env n'existe pas e
 & $php artisan key:generate
 # Renseigner DB_PASSWORD dans backend/.env, puis :
 & $php artisan migrate
-& $php artisan db:seed               # 6 rôles, 17 permissions, comptes de démo éventuels (voir 4.1)
+& $php artisan db:seed               # 6 rôles, 19 permissions, 2 catégories + 12 tarifs, 20 chambres, comptes de démo éventuels (voir 4.1)
 & $php artisan serve --port=8000
 ```
 
@@ -71,7 +71,7 @@ Vérifications rapides : <http://localhost:8000/up> (200) et <http://localhost:8
 
 ### 4.1 Comptes de démonstration locaux et première connexion (lot 1, DEC-012)
 
-Le seeder crée les **6 rôles fixes** et les **17 permissions** ; il crée aussi **un compte fictif par rôle** (`admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine`), **uniquement en local** et **uniquement si le mot de passe correspondant est renseigné dans `backend/.env`** :
+Le seeder crée les **6 rôles fixes** et les **19 permissions** (dont `rooms.manage` et `rooms.status`, DEC-016), les **2 catégories de chambres** (« En bas », « En haut ») avec les **12 tarifs** du §5.3 et les **20 chambres réelles** (DEC-015) ; il crée aussi **un compte fictif par rôle** (`admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine`), **uniquement en local** et **uniquement si le mot de passe correspondant est renseigné dans `backend/.env`** :
 
 ```dotenv
 DEMO_ADMIN_PASSWORD=
@@ -120,12 +120,12 @@ Variables de `frontend/.env.example` (facultatives, les valeurs par défaut suff
 
 | Commande | Résultat attendu (lot 0 + lot 1) |
 | --- | --- |
-| `& $php artisan test` (backend) | 52 tests réussis, 373 assertions |
+| `& $php artisan test` (backend) | 69 tests réussis, 498 assertions |
 | `& $php $composer lint` (backend) | Pint : aucun écart de style |
 | `& $php $composer analyse` (backend) | PHPStan niveau 5 : 0 erreur |
-| `npm run check` (frontend) | Prettier, ESLint, 35 tests Vitest, build : tout passe |
+| `npm run check` (frontend) | Prettier, ESLint, 35 tests Vitest, build : tout passe (inchangé par le backend du lot 2) |
 | <http://localhost:5173> | Écran **Connexion** puis espace interne du lot 1 (7 écrans) |
-| `& $php artisan db:seed` puis `tinker` | 6 rôles, 17 permissions, comptes de démo selon `.env` |
+| `& $php artisan db:seed` puis `tinker` | 6 rôles, 19 permissions, 2 catégories, 12 tarifs, 20 chambres, comptes de démo selon `.env` |
 
 Les résultats détaillés et la démonstration de fin de lot sont consignés dans [`RECETTE.md`](RECETTE.md) et [`AVANCEMENT.md`](AVANCEMENT.md).
 

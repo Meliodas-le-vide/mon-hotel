@@ -13,6 +13,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['code', 'label', 'module'])]
 class Permission extends Model
 {
+    public const ROOMS_VIEW = 'rooms.view';
+
+    public const ROOMS_MANAGE = 'rooms.manage';
+
+    public const ROOMS_STATUS = 'rooms.status';
+
     public const USERS_MANAGE = 'users.manage';
 
     public const ROLES_MANAGE = 'roles.manage';

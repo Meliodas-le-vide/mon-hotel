@@ -136,3 +136,25 @@ Tests frontend (35) :
 3. Parcourir les écrans : Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système ; vérifier que la barre latérale n'affiche que les écrans autorisés selon le rôle.
 4. Se reconnecter avec un autre rôle (gérant, serveur…) pour vérifier les restrictions d'accès et la présence de `/app/systeme` réservé à l'administrateur.
 
+## 7. Recette du lot 2 — backend (26/12/2026)
+
+Périmètre vérifié : catégories et grille tarifaire (§5.3), 20 chambres réelles (DEC-015), droits et règles de l'état « Occupée » (DEC-016), audit. **Le frontend du lot 2 (écran `/app/chambres`) n'est pas encore livré.**
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L2-01 | Base de développement | `migrate` + `db:seed` puis comptages | 6 rôles, 19 permissions, 2 catégories, 12 tarifs, 20 chambres | `roles=6 permissions=19 categories=2 rates=12 rooms=20` | Conforme |
+| L2-02 | Chambres réelles | `GET /api/rooms` (réception) | 200, 20 chambres avec noms exacts (accents/apostrophes) | 20 chambres ; Ouélé « En bas » 10 000 FCFA la nuit, M'Bahiakro « En haut » 15 000 FCFA (test) | Conforme (test) |
+| L2-03 | Grille tarifaire | `GET /api/room-categories` | 2 catégories × 6 formules du §5.3 | Cat. 1 : 3 000/5 000/8 000/10 000/10 000/15 000 ; Cat. 2 : 5 000/10 000/15 000/15 000/15 000/20 000 (test) | Conforme (test) |
+| L2-04 | Accès sans `rooms.view` | `GET /api/rooms` (serveur) | 403 | 403, message de permission | Conforme (test) |
+| L2-05 | Modification de fiche | Gérant : `PATCH /api/rooms/{room}` nom → « Daloa Élégant » ; doublon « Ouélé » | 200 + audit `room.updated` ; 422 si nom déjà utilisé | 200 avec accents conservés ; doublon 422 ; réception 403 | Conforme (test) |
+| L2-06 | Changement d'état | Réception : `POST /api/rooms/{room}/status` « À nettoyer » | 200 + audit `room.status_updated` | 200 `a_nettoyer` / « À nettoyer » ; serveur 403 | Conforme (test) |
+| L2-07 | Règles « Occupée » (DEC-016) | Choix manuel de « Occupée » ; changement d'état d'une chambre occupée | 422 avec messages français, aucun audit | 422 « L'état « Occupée » ne peut pas être choisi manuellement… » ; 422 « Une chambre occupée ne peut pas changer d'état manuellement… » | Conforme (test) |
+| L2-08 | Qualité et tests | `& $php artisan test`, Pint, PHPStan | Tout au vert | **69 tests réussis, 498 assertions** ; Pint conforme ; PHPStan 0 erreur | Conforme |
+
+Détail des 17 nouveaux tests backend :
+
+- **Chambres et tarifs (7)** : 20 chambres réelles avec noms exacts (accents et apostrophes, 10 « En bas » + 10 « En haut », état initial Libre, actives) ; grille §5.3 des 2 catégories (montants et libellés) ; liste 200 avec catégorie et tarif de nuit ; catalogue des catégories (6 formules chacune) ; 403 pour serveur, resp. bar et cuisine ; 401 sans session ; seeders idempotents (re-exécution sans effet sur l'existant).
+- **Modification et états (10)** : renommage par le gérant avec audit et accents conservés ; refus d'un nom déjà utilisé (422) ; changement de catégorie et d'activation avec audit ; réception refusée sur `PATCH` (403) mais autorisée sur l'état (audit) ; serveur refusé sur l'état (403) ; « Occupée » non choisissable (422, sans audit) ; chambre occupée bloquée pour tout changement manuel (422, sans audit) ; état inconnu refusé (422) et même état sans effet ; gérant et administrateur autorisés sur l'état.
+
+Limite connue : la démonstration visuelle de l'écran des chambres sera faite avec le frontend du lot 2.
+

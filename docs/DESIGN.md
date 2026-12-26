@@ -195,6 +195,7 @@ Repris de `RoomMapPage` / `RoomStatusTile` / `StatusLegend` de la référence, a
 - **Quatre états opérationnels du lot 2** (jamais la couleur seule : icône + libellé dans l'infobulle et le panneau, légende à points) : **Libre** `success`, **Occupée** `brand`, **À nettoyer** `warning`, **En maintenance** `error`.
 - **Légende** (`StatusLegend`) : points de couleur + libellé texte, toujours affichée.
 - **Clic sur une tuile** : ouvre une fenêtre (`ModalBase`) rappelant le nom, la catégorie, le tarif de nuit et l'état courant ; changement d'état par boutons icône + libellé (désactivés sans la permission requise, confirmation pour les états sensibles) ; renommage de la chambre par une personne autorisée (erreur 422 en français si le nom existe déjà).
+- **Règle DEC-016** : l'état « Occupée » n'est jamais proposé au choix (il viendra du check-in, lot 4) et une chambre actuellement occupée n'offre aucun changement d'état manuel (options désactivées avec explication).
 - **Tarifs par catégorie** (§5.3) : consultables depuis l'écran des chambres (grille Horaire 1h/2h/3h, Repos, Nuit, Séjour 24h pour chaque catégorie).
 
 ### 6.2 États d'écran et retours utilisateur

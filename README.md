@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Prochaine étape : lot 2 (chambres, états, paramètres)** — données réelles des chambres tracées dans DEC-015, plan proposé dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md), en attente d'accord avant codage.
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Lot 2 — chambres, états, paramètres : en cours — backend terminé, frontend à venir** (données réelles des chambres : DEC-015 ; droits et règle de l'état « Occupée » : DEC-016).
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -22,7 +22,9 @@ Application web interne en français destinée à un établissement unique : hô
 
 Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture `d013daf`.
 
-Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon mot de passe, état du système). Les lots 2 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon mot de passe, état du système).
+
+Le **backend du lot 2** est en place et testé : les 20 chambres réelles (noms uniques, 2 catégories de 10), la grille tarifaire du §5.3 par catégorie, les états Libre / Occupée / À nettoyer / En maintenance, les permissions `rooms.view`, `rooms.manage` et `rooms.status`, et l'audit des modifications. L'écran « Chambres » du SPA suivra à l'étape frontend. Les lots 3 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
 ## Documentation
 
@@ -127,7 +129,7 @@ Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, Tail
 
 | Périmètre | Commande | Résultat (fin du lot 1) |
 | --- | --- | --- |
-| Tests backend | `& $php artisan test` | 52 tests, 373 assertions |
+| Tests backend | `& $php artisan test` | 69 tests, 498 assertions |
 | Style backend | `& $php $composer lint` | Pint conforme |
 | Analyse backend | `& $php $composer analyse` | PHPStan niveau 5 : 0 erreur |
 | Frontend (tout) | `npm run check` | Prettier, ESLint, 35 tests, build : OK |

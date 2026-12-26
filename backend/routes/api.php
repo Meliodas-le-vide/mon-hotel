@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\RoomCategoryController;
+use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,20 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
 
         Route::middleware('can:audit.view')->group(function (): void {
             Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('api.audit-logs.index');
+        });
+
+        // Chambres (lot 2, DEC-015 et DEC-016) : lecture, modification, état.
+        Route::middleware('can:rooms.view')->group(function (): void {
+            Route::get('/rooms', [RoomController::class, 'index'])->name('api.rooms.index');
+            Route::get('/room-categories', [RoomCategoryController::class, 'index'])->name('api.room-categories.index');
+        });
+
+        Route::middleware('can:rooms.manage')->group(function (): void {
+            Route::patch('/rooms/{room}', [RoomController::class, 'update'])->name('api.rooms.update');
+        });
+
+        Route::middleware('can:rooms.status')->group(function (): void {
+            Route::post('/rooms/{room}/status', [RoomController::class, 'changeStatus'])->name('api.rooms.status');
         });
     });
 });

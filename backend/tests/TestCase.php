@@ -5,6 +5,8 @@ namespace Tests;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\RoomCategoriesSeeder;
+use Database\Seeders\RoomsSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
@@ -17,6 +19,15 @@ abstract class TestCase extends BaseTestCase
     protected function seedRolesAndPermissions(): void
     {
         $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    /**
+     * Crée les catégories, la grille tarifaire (§5.3) et les 20 chambres réelles (DEC-015).
+     */
+    protected function seedRoomCatalog(): void
+    {
+        $this->seed(RoomCategoriesSeeder::class);
+        $this->seed(RoomsSeeder::class);
     }
 
     /**
