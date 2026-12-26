@@ -1,0 +1,66 @@
+# =====================================================================
+# Mon Hôtel — .gitignore racine (monorepo : backend/ + frontend/ + docs/)
+# Laravel et React créeront leurs propres .gitignore ; ce fichier couvre
+# la racine et sert de garde-fou commun. Aucun secret n'est versionné
+# (cahier des charges §13.1).
+# =====================================================================
+
+# --- Secrets et environnement ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# --- Backend Laravel ---
+/backend/vendor/
+/backend/node_modules/
+/backend/public/build/
+/backend/public/hot/
+/backend/public/storage/
+/backend/storage/*.key
+/backend/storage/logs/*
+/backend/storage/pail/
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/testing/*
+/backend/storage/framework/views/*
+/backend/bootstrap/cache/*.php
+/backend/.phpunit.cache/
+/backend/.phpunit.result.cache
+/backend/.phpactor.json
+/backend/Homestead.json
+/backend/Homestead.yaml
+
+# --- Frontend React / Vite ---
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/.vite/
+
+# --- Node / build (générique) ---
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Journaux et temporaires ---
+*.log
+*.tmp
+*.bak
+
+# --- Système ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- Éditeurs ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
