@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : en préparation** (cadrage validé : DEC-011 à DEC-014 ; design proposé dans [`docs/DESIGN.md`](docs/DESIGN.md), en attente de validation — aucun code applicatif du lot 1 n'est encore écrit).
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : en cours — backend terminé, frontend à venir** (design validé : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)).
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture `d013daf`.
 
-Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+Le backend du lot 1 (authentification Sanctum, comptes, rôles, permissions, journal d'audit) est en place et testé ; les écrans correspondants du SPA arrivent à l'étape suivante. Les lots 2 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
 ## Documentation
 

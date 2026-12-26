@@ -1,48 +1,89 @@
-# Modèle de données — Mon Hôtel (lot 0)
+# Modèle de données — Mon Hôtel (lot 1)
 
-État réel de la base de données à la fin du lot 0. **Aucune table métier n'existe** (DEC-008) : seules les tables par défaut de Laravel et la table de Sanctum sont créées. Le modèle conceptuel et logique cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md) et sera implémenté lot par lot.
+État réel de la base de données à la fin du **lot 1 (backend)** : comptes, rôles, permissions et journal d'audit. Les tables métier des lots suivants (chambres, clients, réservations, séjours, factures, stocks…) ne sont pas encore créées ; le modèle cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md).
 
 ## 1. Principes
 
 - MySQL 8.4, moteur InnoDB, encodage `utf8mb4` (DEC-002).
-- Migrations Laravel reproductibles dans `backend/database/migrations/`.
-- Deux bases distinctes : `mon_hotel` (développement) et `mon_hotel_testing` (tests PHPUnit, configurée dans `backend/phpunit.xml`).
+- Migrations Laravel reproductibles dans `backend/database/migrations/` ; deux bases : `mon_hotel` (développement) et `mon_hotel_testing` (tests PHPUnit, `backend/phpunit.xml`).
 - Aucune donnée réelle de client, aucun paiement fictif dans les données ou les tests (§22, §23.3).
+- Horodatage de l'audit en UTC ; le reste des dates utilise le fuseau de l'application (`Africa/Abidjan`, UTC+0).
 
-## 2. Tables existantes au lot 0
+## 2. Tables du socle (lot 0, conservées)
 
 | Table | Origine | Rôle |
 | --- | --- | --- |
-| `users` | migration Laravel par défaut | Comptes utilisateurs techniques (colonnes : `id`, `name`, `email` unique, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) |
 | `password_reset_tokens` | migration Laravel par défaut | Jetons de réinitialisation de mot de passe |
-| `sessions` | migration Laravel par défaut | Sessions (`SESSION_DRIVER=database`) |
-| `cache` | migration Laravel par défaut | Magasin de cache (`CACHE_STORE=database`) |
-| `cache_locks` | migration Laravel par défaut | Verrous de cache |
-| `jobs` | migration Laravel par défaut | File d'attente (`QUEUE_CONNECTION=database`) |
-| `job_batches` | migration Laravel par défaut | Lots de tâches en file |
-| `failed_jobs` | migration Laravel par défaut | Tâches en échec |
-| `personal_access_tokens` | migration publiée par Laravel Sanctum | Jetons d'accès Sanctum (`tokenable`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`) |
+| `sessions` | migration Laravel par défaut | Sessions (`SESSION_DRIVER=database`) ; lignes supprimées à la désactivation d'un compte et à la réinitialisation d'un mot de passe |
+| `cache`, `cache_locks` | migration Laravel par défaut | Cache et verrous (`CACHE_STORE=database`) |
+| `jobs`, `job_batches`, `failed_jobs` | migration Laravel par défaut | File d'attente (`QUEUE_CONNECTION=database`) |
+| `personal_access_tokens` | Laravel Sanctum | Jetons d'accès Sanctum (non utilisés par le SPA, qui fonctionne par cookie de session — DEC-005) |
 
-## 3. Seeders
+## 3. Tables du lot 1
 
-`backend/database/seeders/DatabaseSeeder.php` est encore le seeder par défaut de Laravel : `php artisan db:seed` crée un compte de démonstration `test@example.com`. Ce compte n'est **pas** un compte métier :
+### 3.1 `users` — comptes d'accès (DEC-012)
 
-- les comptes réels, les rôles et les permissions arrivent au lot 1 ;
-- le nombre de comptes nécessaires dépend de Q15 (question ouverte, §24) ;
-- le seeder sera remplacé par des données de démonstration fictives au lot 1 (§22).
+Colonnes : `id`, `name`, `username` (**unique**, 50 caractères, minuscules, `alpha_dash`), `email` (**facultatif**, unique si renseigné), `email_verified_at`, `password` (haché), `is_active` (booléen, défaut `true`), `must_change_password` (booléen, défaut `true`), `remember_token`, `created_at`, `updated_at`.
 
-## 4. Commandes utiles
+- Un compte n'est jamais supprimé : il est **désactivé** puis éventuellement réactivé (§2.2).
+- Chaque compte créé par l'administrateur ou dont le mot de passe est réinitialisé repasse en `must_change_password = true` (mot de passe temporaire).
+- Aucune colonne `employee_id` ni table `employees` au lot 1 (DEC-012).
+
+### 3.2 `roles` — rôles fixes (DEC-012)
+
+`id`, `code` (unique), `label`, `description`, `created_at`, `updated_at`.
+Six rôles seedés, aucun rôle personnalisé : `admin` (Administrateur), `manager` (Gérant), `reception` (Réceptionniste), `waiter` (Serveur), `bar_manager` (Responsable bar), `kitchen_manager` (Responsable cuisine).
+
+### 3.3 `permissions` — permissions granulaires (§2.3)
+
+`id`, `code` (unique, ex. `users.manage`), `label`, `module`, `created_at`, `updated_at`. 17 permissions seedées (catalogue dans [`API.md`](API.md) §7, source : `RolesAndPermissionsSeeder::permissions()`).
+
+### 3.4 `role_permission` — permissions d'un rôle
+
+`role_id`, `permission_id` — clé primaire composite, clés étrangères en cascade. Les permissions sont **uniquement** portées par les rôles (pas de table `user_permission`, DEC-012).
+
+### 3.5 `user_role` — rôles d'un utilisateur
+
+`user_id`, `role_id` — clé primaire composite, clés étrangères en cascade. Un utilisateur peut cumuler plusieurs rôles (§2.2).
+
+### 3.6 `audit_logs` — journal d'audit (DEC-013, §18)
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `id` | clé primaire | — |
+| `user_id` | FK `users`, nullable (`nullOnDelete`) | Utilisateur responsable ; `null` pour un échec de connexion ou une action système |
+| `actor_username` | chaîne 50, nullable | Identifiant connu ou **tenté** (échec de connexion) |
+| `action` | chaîne 80, indexée | Code d'événement (`auth.login`, `user.created`, `role.permissions_updated`…) |
+| `entity`, `entity_id` | chaînes, indexées ensemble | Entité concernée (`user`, `role`) et son identifiant |
+| `old_values`, `new_values` | JSON, nullable | Valeurs utiles avant/après ; **jamais** de mot de passe, jeton, cookie ni identifiant de session |
+| `ip_address` | chaîne 45, nullable | IP de la requête |
+| `user_agent` | texte, nullable | Agent utilisateur |
+| `request_id` | chaîne 64, nullable | Identifiant de requête (`X-Request-Id`) |
+| `created_at` | horodatage UTC, indexé | Date de l'événement |
+
+Le journal est **en lecture seule** : le modèle `AuditLog` refuse toute mise à jour ou suppression (exception), et aucune route d'écriture n'existe. Il n'est pas purgé (DEC-013).
+
+## 4. Seeders du lot 1
+
+| Seeder | Contenu | Remarques |
+| --- | --- | --- |
+| `RolesAndPermissionsSeeder` | 6 rôles, 17 permissions, matrice d'attribution initiale (§2.3) | Idempotent (`updateOrCreate` + `sync`) ; les cellules « Selon autorisation » / « Non ou limité » ne sont pas accordées ; aucune permission d'imputation pour le bar (DEC-009) |
+| `DemoUsersSeeder` | Un compte fictif **local** par rôle : `admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine` | Mots de passe lus dans `backend/.env` (`DEMO_ADMIN_PASSWORD`, `DEMO_MANAGER_PASSWORD`, `DEMO_RECEPTION_PASSWORD`, `DEMO_WAITER_PASSWORD`, `DEMO_BAR_MANAGER_PASSWORD`, `DEMO_KITCHEN_MANAGER_PASSWORD`), variables vides dans `.env.example`. Jamais écrits dans Git ni dans la documentation. Un compte dont la variable est vide n'est pas créé ; le seeder ne crée rien en production. `must_change_password = true` : changement obligatoire à la première connexion |
+| `DatabaseSeeder` | Appelle les deux seeders ci-dessus | Remplace l'ancien compte de test Laravel `test@example.com` |
+
+## 5. Commandes utiles
 
 ```powershell
 $php = 'C:\laragon\bin\php\php-8.3.38-Win32-vs16-x64\php.exe'
 Set-Location C:\laragon\www\mon-hotel\backend
 
-& $php artisan migrate         # applique les migrations sur mon_hotel
-& $php artisan migrate:status  # état des migrations
-& $php artisan migrate:fresh   # ATTENTION : supprime toutes les tables de mon_hotel
-& $php artisan db:seed         # seeder par défaut (compte de test Laravel)
+& $php artisan migrate              # applique les migrations sur mon_hotel
+& $php artisan migrate:status       # état des migrations
+& $php artisan db:seed              # rôles, permissions et comptes de démo (si variables .env renseignées)
+& $php artisan migrate:fresh --seed # ATTENTION : recrée toutes les tables de mon_hotel puis re-seed
 ```
 
-## 5. Ce qui reste à modéliser (lots suivants)
+## 6. Ce qui reste à modéliser (lots suivants)
 
-Le §15 du cahier des charges décrit le modèle cible (administration et sécurité, employés et clients, hôtel, restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, journal d'audit et paramètres, contraintes, FNE). Les points suivants restent ouverts et ne doivent pas être tranchés par hypothèse (§24) : Q01 (numéros et catégories des chambres), Q04 (réservation multi-chambres), Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), entre autres. Chaque table créée sera ajoutée à ce document avec ses contraintes et ses migrations.
+Le §15 du cahier des charges décrit le modèle cible : employés et clients, hôtel (chambres, catégories, tarifs, réservations, séjours), restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, paramètres et FNE. Les questions ouvertes du §24 ne doivent pas être tranchées par hypothèse : Q01 (numéros et catégories des chambres), Q04 (réservation multi-chambres), Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), etc. Chaque table créée sera ajoutée à ce document avec ses contraintes et sa migration.
+

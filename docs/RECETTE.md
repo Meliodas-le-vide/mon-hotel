@@ -52,3 +52,48 @@ Détail des tests automatisés :
 - Aucune donnée métier, aucun paiement, aucune facture : la recette fonctionnelle par scénarios commence au lot 1 (§21 du cahier des charges).
 - La production (HTTPS, serveur, sauvegardes) n'est pas couverte : Q16, Q17 et Q18 restent ouvertes.
 - Le tag Git `lot-0` a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf` (DEC-007).
+
+## 5. Recette du lot 1 — backend (26/12/2026)
+
+Périmètre vérifié : migrations, rôles, permissions, connexion, mot de passe, audit et tests. **Le frontend du lot 1 n'est pas encore livré** (écrans et design system à l'étape suivante, voir `DESIGN.md`).
+
+### 5.1 Scénarios exécutés sur la base de développement
+
+Base remise à plat par `migrate:fresh --seed` : 6 rôles, 17 permissions, 0 compte (aucun `DEMO_*_PASSWORD` dans `.env`). Un compte de démonstration `admin` a été créé avec un mot de passe aléatoire non conservé (variable d'environnement temporaire), puis supprimé par une remise à plat après le test.
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L1-01 | Cookie CSRF | `GET /sanctum/csrf-cookie` (Referer du SPA) | 204 | 204 | Conforme |
+| L1-02 | Connexion | `POST /api/login` compte `admin` | 200, rôles + permissions | 200 — `user=admin`, `roles=admin`, `must_change_password=true`, 17 permissions | Conforme |
+| L1-03 | Session | `GET /api/me` | 200 | 200 | Conforme |
+| L1-04 | Mot de passe temporaire | `GET /api/users` avant changement | 403 `password_change_required` | 403 | Conforme |
+| L1-05 | Changement de mot de passe | `PUT /api/password` | 204 | 204 | Conforme |
+| L1-06 | Accès rétabli | `GET /api/users` | 200 | 200, total = 1 | Conforme |
+| L1-07 | Rôles | `GET /api/roles` | 200, 6 rôles | 200, 6 rôles | Conforme |
+| L1-08 | Audit | `GET /api/audit-logs` | 200, événements tracés | 200, 2 entrées : `user.password_changed`, `auth.login` | Conforme |
+| L1-09 | Déconnexion | `POST /api/logout` | 204 | 204 | Conforme |
+| L1-10 | Session fermée | `GET /api/me` après déconnexion | 401 | 401 | Conforme |
+
+Résultats des tests automatisés du lot 1 (PHPUnit, base `mon_hotel_testing`) :
+
+| Réf. | Vérification | Résultat observé | Statut |
+| --- | --- | --- | --- |
+| L1-11 | `& $php artisan test` | **50 tests réussis, 356 assertions** | Conforme |
+| L1-12 | `& $php $composer lint` (Pint) | Aucun écart de style | Conforme |
+| L1-13 | `& $php $composer analyse` (PHPStan niveau 5) | 0 erreur | Conforme |
+| L1-14 | Frontend (`npm run check`) | Inchangé : 16 tests, build OK | Conforme |
+
+Détail des tests backend du lot 1 (43 nouveaux tests, en plus des 7 du lot 0) :
+
+- **Authentification (10)** : connexion par identifiant court (casse ignorée, rôles/permissions renvoyés), message générique pour mot de passe incorrect et identifiant inconnu, compte désactivé refusé (403) et audité, limitation à 5 échecs par minute (429 + `Retry-After`), reconnaissance du domaine stateful du SPA, `/api/me` en 401 français, déconnexion (session fermée + audit), compte désactivé bloqué sur l'API (403), 404 français.
+- **Mot de passe (6)** : blocage des routes protégées tant que le mot de passe temporaire n'est pas changé (403 `password_change_required`), changement de son propre mot de passe (`must_change_password` retombe, accès rétabli), mot de passe actuel exigé, 10 caractères + confirmation, aucun secret dans l'audit, authentification requise.
+- **Comptes (11)** : liste paginée avec rôles, recherche, création avec mot de passe temporaire, validations (identifiant unique, rôles, mot de passe), modification (audit ancien/nouveau), désactivation/réactivation (sessions supprimées), refus d'auto-désactivation, protection du dernier administrateur actif, réinitialisation temporaire + révocation des sessions, refus des autres rôles (403) et contrôle granulaire par permission.
+- **Rôles et permissions (7)** : 6 rôles + 17 permissions, matrice initiale conforme au §2.3 et à DEC-009 (bar sans imputation), modification des permissions d'un rôle (audit), code inconnu refusé, garde-fou du rôle administrateur, accès réservé à l'administrateur, permission accordée ouvrant l'accès sans changer de rôle.
+- **Audit (6)** : accès admin + gérant, refus des autres rôles, filtres action / utilisateur / période, contenu complet sans secret, `X-Request-Id` sur chaque réponse et dans l'entrée, lecture seule (mise à jour refusée).
+- **Comptes de démonstration (3)** : aucun compte sans variable d'environnement, un compte par rôle avec le mot de passe de l'environnement, rien en production.
+
+### 5.2 Limites connues du lot 1 backend
+
+- Les écrans du lot 1 (connexion, utilisateurs, rôles, audit, mot de passe) restent à développer : la vérification se fait pour l'instant par les tests automatiques et les appels HTTP décrits dans [`DEPLOIEMENT.md`](DEPLOIEMENT.md) §4.1 et [`API.md`](API.md).
+- Aucun test de navigateur automatisé ; la démonstration visuelle du lot 1 sera faite après le frontend.
+

@@ -17,18 +17,19 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 
 Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
-## Résultats des vérifications au 26/12/2026
+## Résultats des vérifications au 26/12/2026 (après le backend du lot 1)
 
 | Vérification | Résultat |
 | --- | --- |
-| Tests backend (`php artisan test`) | 7 tests réussis, 26 assertions |
+| Tests backend (`php artisan test`) | **50 tests réussis, 356 assertions** (7 au lot 0 + 43 au lot 1) |
 | Style backend (Pint) | conforme |
 | Analyse backend (PHPStan niveau 5) | 0 erreur |
 | Format frontend (Prettier) | conforme |
 | Lint frontend (ESLint 10) | 0 erreur |
-| Tests frontend (Vitest + RTL) | 16 tests réussis (6 fichiers) |
+| Tests frontend (Vitest + RTL) | 16 tests réussis (6 fichiers) — frontend du lot 1 non commencé |
 | Build frontend (`tsc -b` + `vite build`) | OK, 104 modules |
-| Démonstration de fin de lot | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
+| Démonstration de fin de lot 0 | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
+| Démonstration backend lot 1 | 10 scénarios conformes (L1-01 à L1-10), voir [`RECETTE.md`](RECETTE.md) §5 |
 
 ## Décisions prises
 
@@ -53,15 +54,22 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 
 Aucune question du §24 (Q01 à Q27) n'a été tranchée pendant le lot 0 ; elles restent ouvertes et ne doivent pas être résolues par hypothèse. La question sur Tailwind CSS, apparue à l'étape E3, est close par DEC-010.
 
-Questions utiles avant le lot 1 : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement).
+Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement).
 
-## Lot 1 — Comptes, rôles, permissions, audit : **en préparation**
+## Lot 1 — Comptes, rôles, permissions, audit : **en cours (backend terminé, frontend à venir)**
 
 - Périmètre (§20) : comptes, rôles, permissions, journal d'audit.
 - Condition de fin : « Accès contrôlés et actions tracées ».
 - **Cadrage : terminé** le 26/12/2026 — réponses du propriétaire tracées dans DEC-011 à DEC-014.
-- **Design : proposé** dans [`DESIGN.md`](DESIGN.md) (palette jaune foncé + gris froid, composants, écrans du lot 1) — **en attente de validation**.
-- **Code applicatif : non commencé** (aucune route de connexion, aucun rôle, aucune table métier à ce jour) ; l'implémentation démarre après validation de `DESIGN.md`.
+- **Design : validé** le 26/12/2026 par le propriétaire du projet (palette jaune foncé + gris froid, composants, noms des rôles, écran `/app/systeme` réservé à l'admin, ordre de la barre latérale) — voir [`DESIGN.md`](DESIGN.md).
+- **Backend : terminé** le 26/12/2026 :
+  - migrations : `users` (identifiant court, `is_active`, `must_change_password`, e-mail facultatif), `roles`, `permissions`, `role_permission`, `user_role`, `audit_logs` ;
+  - modèles, services (`AuditService`, `UserAccountService`, `RolePermissionService`), Gate par permissions granulaires, middlewares `account.active`, `password.changed`, `AssignRequestId` ;
+  - API : `/api/login`, `/api/logout`, `/api/me`, `/api/password`, `/api/users` (+ activation, désactivation, réinitialisation), `/api/roles`, `/api/permissions`, `/api/roles/{role}/permissions`, `/api/audit-logs` — contrats dans [`API.md`](API.md) ;
+  - seeders : 6 rôles fixes, 17 permissions (matrice §2.3, DEC-009), comptes de démonstration locaux lus dans `backend/.env` (jamais versionnés) ;
+  - sécurité : 5 tentatives par minute, mot de passe 10 caractères + changement obligatoire, sessions révoquées, garde-fous dernier administrateur, audit en lecture seule sans secret ;
+  - tests : 43 nouveaux tests (50 au total, 356 assertions), Pint et PHPStan au vert, démonstration L1-01 à L1-10 conforme ([`RECETTE.md`](RECETTE.md) §5).
+- **Frontend : à faire** (étape suivante) : tokens Tailwind (DEC-011), composants du design system, écrans `/connexion`, `/app`, `/app/utilisateurs`, `/app/roles`, `/app/audit`, `/app/mot-de-passe`, `/app/systeme`.
 - Prérequis restants : Q15 pour les comptes réels (les comptes de démonstration sont fictifs et locaux, voir DEC-012).
 
 ## Tag `lot-0` (créé)

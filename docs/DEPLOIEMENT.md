@@ -61,12 +61,45 @@ Copy-Item .env.example .env          # uniquement si backend/.env n'existe pas e
 & $php artisan key:generate
 # Renseigner DB_PASSWORD dans backend/.env, puis :
 & $php artisan migrate
+& $php artisan db:seed               # 6 rôles, 17 permissions, comptes de démo éventuels (voir 4.1)
 & $php artisan serve --port=8000
 ```
 
 Variables importantes de `backend/.env` : `APP_NAME` (nom affiché — DEC-006), `APP_TIMEZONE=Africa/Abidjan`, `APP_LOCALE=fr`, `DB_*`, `SESSION_DRIVER=database`, `SANCTUM_STATEFUL_DOMAINS` (doit contenir `localhost:5173`) et `FRONTEND_URL=http://localhost:5173` (origine autorisée par le CORS — DEC-005).
 
 Vérifications rapides : <http://localhost:8000/up> (200) et <http://localhost:8000/api/health> (JSON `status: ok`).
+
+### 4.1 Comptes de démonstration locaux et première connexion (lot 1, DEC-012)
+
+Le seeder crée les **6 rôles fixes** et les **17 permissions** ; il crée aussi **un compte fictif par rôle** (`admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine`), **uniquement en local** et **uniquement si le mot de passe correspondant est renseigné dans `backend/.env`** :
+
+```dotenv
+DEMO_ADMIN_PASSWORD=
+DEMO_MANAGER_PASSWORD=
+DEMO_RECEPTION_PASSWORD=
+DEMO_WAITER_PASSWORD=
+DEMO_BAR_MANAGER_PASSWORD=
+DEMO_KITCHEN_MANAGER_PASSWORD=
+```
+
+- Recopier ce bloc dans `backend/.env` et y mettre des mots de passe locaux **forts, propres au poste** ; ces valeurs ne sont **jamais** versionnées ni écrites dans la documentation.
+- Relancer `& $php artisan db:seed` après modification : les comptes de démo existants sont mis à jour (mot de passe, rôle unique, `must_change_password = true`).
+- Chaque compte de démo doit **changer son mot de passe à la première connexion** (10 caractères minimum) ; il en va de même pour tout compte créé ou réinitialisé par l'administrateur.
+- Un compte créé sans variable d'environnement correspondante n'est pas créé ; en production, le seeder ne crée rien.
+
+Vérifier la connexion sans le SPA (Requête *stateful* : en-tête `Referer` + jeton CSRF) :
+
+```powershell
+$base = 'http://localhost:8000'
+$r = Invoke-WebRequest "$base/sanctum/csrf-cookie" -SessionVariable s -Headers @{ Referer = 'http://localhost:5173' }
+$token = [uri]::UnescapeDataString(($s.Cookies.GetCookies($base) | Where-Object Name -eq 'XSRF-TOKEN').Value)
+$h = @{ Referer = 'http://localhost:5173'; 'X-XSRF-TOKEN' = $token; Accept = 'application/json' }
+$body = @{ username = 'admin'; password = '<DEMO_ADMIN_PASSWORD>' } | ConvertTo-Json
+Invoke-WebRequest "$base/api/login" -Method Post -WebSession $s -Headers $h -ContentType 'application/json' -Body $body
+Invoke-WebRequest "$base/api/me" -WebSession $s -Headers $h   # 200 : utilisateur, rôles, permissions
+```
+
+Réponses attendues : `200` sur `/api/login` et `/api/me` ; `403` avec `code = password_change_required` sur `/api/users` tant que le mot de passe temporaire n'est pas changé ; `422` (message générique) pour de mauvais identifiants ; `429` après 5 échecs par minute ; `401` sur `/api/me` après déconnexion.
 
 ## 5. Frontend React (SPA)
 
@@ -85,13 +118,14 @@ Variables de `frontend/.env.example` (facultatives, les valeurs par défaut suff
 
 ## 6. Vérifier l'installation
 
-| Commande | Résultat attendu au lot 0 |
+| Commande | Résultat attendu (lot 0 + backend lot 1) |
 | --- | --- |
-| `& $php artisan test` (backend) | 7 tests réussis, 26 assertions |
+| `& $php artisan test` (backend) | 50 tests réussis, 356 assertions |
 | `& $php $composer lint` (backend) | Pint : aucun écart de style |
 | `& $php $composer analyse` (backend) | PHPStan niveau 5 : 0 erreur |
-| `npm run check` (frontend) | Prettier, ESLint, 16 tests Vitest, build : tout passe |
-| <http://localhost:5173> | Écran « État du système » avec « API joignable » |
+| `npm run check` (frontend) | Prettier, ESLint, 16 tests Vitest, build : tout passe (inchangé au lot 1 backend) |
+| <http://localhost:5173> | Écran « État du système » avec « API joignable » (le SPA du lot 1 arrive à l'étape suivante) |
+| `& $php artisan db:seed` puis `tinker` | 6 rôles, 17 permissions, comptes de démo selon `.env` |
 
 Les résultats détaillés et la démonstration de fin de lot sont consignés dans [`RECETTE.md`](RECETTE.md) et [`AVANCEMENT.md`](AVANCEMENT.md).
 
@@ -111,6 +145,10 @@ Les résultats détaillés et la démonstration de fin de lot sont consignés da
 | CORS refusé | Accès direct à l'API sans passer par le proxy, ou `FRONTEND_URL` différente de l'origine du SPA | Passer par <http://localhost:5173> en développement ; aligner `FRONTEND_URL` |
 | `npm run dev` refuse de démarrer | Port 5173 déjà utilisé (`strictPort`) | Libérer le port 5173 |
 | `npm install` échoue sous Node 22 | Incompatibilité constatée | DEC-003 prévoit le repli Node 22 ; vérifier les moteurs des paquets (`npm ls`) |
+| `403` avec `code: password_change_required` | Mot de passe temporaire non changé | Appeler `PUT /api/password` (écran « Mon mot de passe » à venir) |
+| `419` sur `POST /api/login` | Appel direct sans jeton CSRF ou sans `Referer` du SPA | Passer par le proxy Vite ou suivre le parcours `/sanctum/csrf-cookie` + `X-XSRF-TOKEN` de la section 4.1 |
+| `429` sur `POST /api/login` | 5 échecs en moins d'une minute (identifiant + IP) | Attendre la fin du délai (`Retry-After`) |
+| Aucun compte de démo créé | Variables `DEMO_*_PASSWORD` absentes de `backend/.env` | Renseigner les variables puis relancer `php artisan db:seed` |
 
 ## 9. Production
 

@@ -1,6 +1,6 @@
 # Design — Mon Hôtel (KLANMAN Hôtel)
 
-Proposition de design system pour l'application interne (lot 1 et suivants). **Document à valider par le propriétaire du projet avant toute implémentation** (voir décisions DEC-011 à DEC-014 dans [`DECISIONS.md`](DECISIONS.md)).
+Design system de l'application interne (lot 1 et suivants). **Validé par le propriétaire du projet le 26/12/2026** : design, noms des rôles, écran `/app/systeme` réservé à l'administrateur et ordre de la barre latérale (voir décisions DEC-011 à DEC-014 dans [`DECISIONS.md`](DECISIONS.md)).
 
 **Source d'inspiration unique :** `_references/hotel-react` (modèles et documentation externes locaux, non versionnés — licence MIT, © 2026 Danilo Quinelato). Seul le **design** est repris : barre latérale, cartes, plan des chambres, fenêtres modales, badges, écran de connexion, échelle de gris, ombres, jeu d'icônes SVG. **Ne sont pas repris** : les stores (Zustand), les données fictives `mock.ts`, la logique métier (PMS, réservations, tarifs), l'i18n, le site public de réservation, la PWA et les dépendances associées (Formik, Yup, TanStack Table, ApexCharts, i18next).
 
@@ -241,7 +241,7 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 5. Tests Vitest/RTL par composant et par écran ; tests Feature PHPUnit côté backend pour les règles et permissions.
 6. Mise à jour de `docs/RECETTE.md`, `docs/AVANCEMENT.md` et `docs/DESIGN.md` (statut « validé ») après la démonstration du lot 1.
 
-**Statut du document : proposition — en attente de validation du propriétaire du projet.** Aucun code applicatif n'est écrit avant cet accord.
+**Statut du document : validé le 26/12/2026.** L'implémentation frontend peut commencer (le backend du lot 1 est terminé ; les écrans du lot 1 restent à développer).
 
 
 
