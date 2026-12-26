@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Prochaine étape : lot 2 (chambres, états, paramètres).**
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Prochaine étape : lot 2 (chambres, états, paramètres)** — données réelles des chambres tracées dans DEC-015, plan proposé dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md), en attente d'accord avant codage.
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |

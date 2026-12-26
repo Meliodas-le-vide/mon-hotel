@@ -185,16 +185,17 @@ Les composants vivront dans `frontend/src/components/ui/` (génériques) et `fro
 
 ## 6. Patterns d'écran (inspirés de la référence)
 
-### 6.1 Plan des chambres (prévu pour le lot 2, décrit dès maintenant)
+### 6.1 Plan des chambres — écran du lot 2 (décision DEC-015)
 
-Repris de `RoomMapPage` / `RoomStatusTile` / `StatusLegend` de la référence :
+Repris de `RoomMapPage` / `RoomStatusTile` / `StatusLegend` de la référence, adapté aux données réelles (DEC-015 : chaque chambre est identifiée par un **nom** unique, pas par un numéro) :
 
-- **Barre de synthèse** en haut : carte `rounded-2xl border p-4` avec le compteur par état (« Libres : 12 · Occupées : 5 · À nettoyer : 2 · Maintenance : 1 »).
-- **Une carte par étage** (`surface-card rounded-2xl border p-5`) avec titre d'étage et icône.
-- **Grille de tuiles** : `grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8`. Chaque tuile : `rounded-xl border p-3`, numéro en gras + icône de l'état en haut, type de chambre en 11 px en dessous, survol `shadow-theme-md`, focus visible.
-- **Couleurs par état** (jamais seules : icône + libellé dans l'infobulle et le panneau, légende à points) : libre `success`, occupée `brand`, à nettoyer `warning`, maintenance `error`, réservée `gray`.
+- **Barre de synthèse** en haut : carte `rounded-2xl border p-4` avec le compteur par état (« Libres : 12 · Occupées : 5 · À nettoyer : 2 · En maintenance : 1 »).
+- **Une carte par catégorie** (`surface-card rounded-2xl border p-5`) : « En bas » (Catégorie 1, 10 chambres) et « En haut » (Catégorie 2, 10 chambres), avec libellé de catégorie, tarif de nuit et icône.
+- **Grille de tuiles** : `grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8`. Chaque tuile : `rounded-xl border p-3`, **nom de la chambre** en gras (accents et apostrophes respectés : Ouélé, M'Bahiakro, Grand Alépé…), icône de l'état en haut, catégorie en 11 px en dessous, survol `shadow-theme-md`, focus visible.
+- **Quatre états opérationnels du lot 2** (jamais la couleur seule : icône + libellé dans l'infobulle et le panneau, légende à points) : **Libre** `success`, **Occupée** `brand`, **À nettoyer** `warning`, **En maintenance** `error`.
 - **Légende** (`StatusLegend`) : points de couleur + libellé texte, toujours affichée.
-- **Clic sur une tuile** : ouvre une fenêtre (`ModalBase` ou `Drawer`) rappelant le numéro, le type, l'état courant et proposant le changement d'état (boutons avec icône + libellé, état désactivé si non autorisé, confirmation pour les états sensibles).
+- **Clic sur une tuile** : ouvre une fenêtre (`ModalBase`) rappelant le nom, la catégorie, le tarif de nuit et l'état courant ; changement d'état par boutons icône + libellé (désactivés sans la permission requise, confirmation pour les états sensibles) ; renommage de la chambre par une personne autorisée (erreur 422 en français si le nom existe déjà).
+- **Tarifs par catégorie** (§5.3) : consultables depuis l'écran des chambres (grille Horaire 1h/2h/3h, Repos, Nuit, Séjour 24h pour chaque catégorie).
 
 ### 6.2 États d'écran et retours utilisateur
 

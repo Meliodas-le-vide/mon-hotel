@@ -50,12 +50,13 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-012 | Comptes et authentification : identifiant court, 6 rôles fixes, permissions par rôle, gestion par l'admin | 26/12/2026 |
 | DEC-013 | Journal d'audit du lot 1 : comptes, rôles/permissions, connexions (succès et échecs), sans secret | 26/12/2026 |
 | DEC-014 | Frontend du lot 1 : routes `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde | 26/12/2026 |
+| DEC-015 | Chambres réelles du lot 2 : noms uniques (2 catégories de 10), 4 états, tarifs §5.3 — Q01 close | 26/12/2026 |
 
 ## Questions ouvertes
 
 Aucune question du §24 (Q01 à Q27) n'a été tranchée pendant le lot 0 ; elles restent ouvertes et ne doivent pas être résolues par hypothèse. La question sur Tailwind CSS, apparue à l'étape E3, est close par DEC-010.
 
-Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement).
+Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement). **Q01 est close par DEC-015** (noms réels des 20 chambres, lot 2).
 
 ## Lot 1 — Comptes, rôles, permissions, audit : **terminé le 26/12/2026**
 
@@ -79,6 +80,25 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
   - écrans : `/connexion`, `/app` (accueil), `/app/utilisateurs` (liste, recherche, création/édition, activation/désactivation avec confirmation, réinitialisation), `/app/roles` (matrice à cocher avec cases verrouillées), `/app/audit` (filtres action/période/utilisateur, détail en fenêtre), `/app/mot-de-passe`, `/app/systeme` (admin) ;
   - tests : 35 tests Vitest/RTL (11 fichiers) dont tests d'intégration des 7 écrans et des gardes ; Prettier, ESLint et build au vert.
 - Prérequis restants : Q15 pour les comptes réels (les comptes de démonstration sont fictifs et locaux, voir DEC-012).
+
+## Lot 2 — Chambres, états, paramètres : **plan proposé (en attente d'accord)**
+
+- Périmètre (§20) : chambres, états, paramètres. Condition de fin : « Les 20 chambres sont consultables ».
+- Données réelles tracées dans **DEC-015** : noms uniques (2 catégories de 10), 4 états (Libre, Occupée, À nettoyer, En maintenance), tarifs du §5.3 par catégorie. **Q01 est close.**
+- **Point à valider avant de coder** : permission(s) pour renommer/modifier une chambre et changer son état (proposition : `rooms.manage` accordée à l'administrateur et au gérant ; la réception garde `rooms.view` en lecture seule).
+- **Backend prévu** :
+  1. migrations `room_categories`, `rooms` (`name` unique remplaçant le numéro, `floor_or_area`, `operational_status`, `is_active`, `description`), `room_rates` (§15.3) ;
+  2. modèles `RoomCategory`, `Room`, `RoomRate` + énumération des 4 états (`libre`, `occupee`, `a_nettoyer`, `en_maintenance`) ;
+  3. seeders idempotents : 2 catégories (« En bas », « En haut ») avec les 6 formules tarifaires du §5.3 chacune, 20 chambres réelles (noms exacts de DEC-015, catégorie, zone, état initial Libre, actives) ;
+  4. API : `GET /api/rooms` (`rooms.view`), `GET /api/room-categories` avec tarifs, `PATCH /api/rooms/{room}` (nom/catégorie/zone/activation), `POST /api/rooms/{room}/status` (changement d'état) ; audit `room.updated` et `room.status_updated` (§18) ;
+  5. tests Feature : 20 chambres et noms exacts (accents et apostrophes), refus d'un nom en double (422), tarifs conformes au §5.3, changement d'état audité, 403 selon permissions.
+- **Frontend prévu** :
+  1. écran `/app/chambres` (pattern « plan des chambres », DESIGN.md §6.1) : compteurs par état, sections « En bas » / « En haut », tuiles avec **nom** + état + icône, légende ; clic → fenêtre avec nom, catégorie, tarif de nuit, changement d'état et renommage si autorisé ;
+  2. grille des tarifs par catégorie (§5.3) consultable depuis l'écran ;
+  3. navigation : section « Hôtel » → Chambres (si `rooms.view`) ;
+  4. tests Vitest/RTL : rendu des 20 noms, compteurs, changement d'état (confirmation + API + toast), renommage et erreur de doublon, garde d'accès.
+- **Hors périmètre du lot 2** : réservations (lot 3), moteur tarifaire et bascule automatique (lot 4), disponibilité calculée à partir des séjours (lots 3–4), plages horaires « Repos »/« Nuit » (Q02, Q03 toujours ouvertes).
+- **Documentation à mettre à jour pendant le lot 2** : `API.md`, `MODELE_DONNEES.md`, `RECETTE.md`, `AVANCEMENT.md`, `README.md` (DESIGN.md est déjà adapté aux noms et aux 4 états).
 
 ## Tag `lot-0` (créé)
 

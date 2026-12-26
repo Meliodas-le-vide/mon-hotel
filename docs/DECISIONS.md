@@ -22,6 +22,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-012 | Comptes, rôles, permissions et authentification (lot 1) | Nom d'utilisateur court, 6 rôles fixes, permissions par rôle, gestion par l'admin seul | Propriétaire du projet | 26/12/2026 |
 | DEC-013 | Journal d'audit du lot 1 | Comptes, rôles/permissions, connexions (succès et échecs) ; jamais de mot de passe ni de jeton | Propriétaire du projet | 26/12/2026 |
 | DEC-014 | Routes, écrans et dépendances du frontend (lot 1) | `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde de la référence | Propriétaire du projet | 26/12/2026 |
+| DEC-015 | Chambres réelles du lot 2 (Q01) | Noms réels uniques répartis en 2 catégories de 10, 4 états, tarifs du §5.3 | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -162,6 +163,25 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §4.1, §4.2, §14.4, §23.3.
 
+## DEC-015 — Chambres réelles du lot 2 : noms, catégories, états et tarifs (Q01)
+
+- **Question :** le §5.1 demandait la liste réelle des numéros des 20 chambres et leur répartition exacte par catégorie (Q01). Le propriétaire du projet a fourni les données réelles, qui **remplacent les numéros provisoires** : chaque chambre est identifiée par un **nom**. Quels noms, quelles catégories, quels états et quels tarifs retenir pour le lot 2 ?
+- **Données réelles fournies (26/12/2026), à respecter strictement, accents et apostrophes compris :**
+  - **Catégorie 1, « En bas » (10 chambres) :** Katiola, Ouélé, Daloa, Yakro, Man, Bouna, Bouaké, Soubré, Daoukro, Divo.
+  - **Catégorie 2, « En haut » (10 chambres) :** Ebimpé, M'Bahiakro, Bondoukou, Zuénoula, Adzopé, Grand Alépé, Konaéni, Bongouanou, Dimbokro, Toumodi.
+- **Décision retenue :**
+  - **Identification par le nom :** la chambre est identifiée par son **nom** (unique en base) à la place du numéro provisoire du §5.1/§15.3. Le « numéro unique » exigé au §5.1 est réalisé par ce nom unique. **Les noms sont modifiables par une personne autorisée** (contrôle par permission côté backend, à préciser — voir point à confirmer).
+  - **Deux catégories fixes** : Catégorie 1 « En bas » (10 chambres) et Catégorie 2 « En haut » (10 chambres), soit 20 chambres.
+  - **États opérationnels du lot 2 (4 états)** : **Libre**, **Occupée**, **À nettoyer**, **En maintenance**. Cette liste remplace, pour le lot 2, la liste provisoire du §5.2 (Prête, À nettoyer, En nettoyage, En maintenance, Hors service). L'état « Occupée » devra rester cohérent avec les séjours actifs lorsque ceux-ci existeront (lot 4, §5.2) ; au lot 2, il est saisi via l'écran des chambres.
+  - **Tarifs :** ceux du **§5.3 (RG005, RG006), par catégorie, inchangés** :
+    - Catégorie 1 (« En bas ») : Horaire 1h 3 000 ; 2h 5 000 ; 3h 8 000 ; Repos 10 000 ; Nuit 10 000 ; Séjour 24h 15 000 FCFA.
+    - Catégorie 2 (« En haut ») : Horaire 1h 5 000 ; 2h 10 000 ; 3h 15 000 ; Repos 15 000 ; Nuit 15 000 ; Séjour 24h 20 000 FCFA.
+  - Les plages horaires des formules « Repos » et « Nuit » (Q02, Q03) restent **non tranchées** : aucun calcul automatique de plage au lot 2, la grille est consultée par catégorie ; le moteur tarifaire et la bascule automatique (Option C) viendront avec les séjours (lot 4).
+- **Conséquence sur les questions ouvertes :** **Q01 est close** (données réelles fournies). Q02, Q03 et Q20 restent ouvertes.
+- **Point à confirmer avant le codage du lot 2 :** quelle(s) permission(s) pour **renommer / modifier une chambre** et pour **changer son état** (proposition : nouvelle permission granulaire `rooms.manage` pour la modification et le changement d'état, accordée à l'administrateur et au gérant, la réception conservant `rooms.view` en lecture seule — à valider par le propriétaire du projet).
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §2.3, §5.1, §5.2, §5.3, RG005, RG006, §15.3, §18, §24 (Q01).
+
 ---
 
 ## Questions encore ouvertes
@@ -171,4 +191,6 @@ Elles restent listées au §24 du cahier des charges (Q01 à Q27) et ne doivent 
 Question ouverte hors §24, apparue à l'étape E3 et **close à l'étape E5** : le choix des styles du SPA (Tailwind CSS ou CSS natif) est tranché par la décision **DEC-010** en faveur de Tailwind CSS 4, installé et utilisé par le socle.
 
 Précisions apportées par les décisions du lot 1 : **Q15** (nombre de comptes réels et d'employés) reste ouverte — les comptes de démonstration de DEC-012 sont fictifs, locaux et sans valeur d'exploitation ; **Q19** (nom officiel) reste ouverte — « KLANMAN Hôtel » demeure provisoire (DEC-006).
+
+Précision apportée par le lot 2 : **Q01** (numéros et catégories des 20 chambres) est **close par DEC-015** — les chambres portent des noms réels uniques répartis en deux catégories de 10. Q02, Q03 et Q20 restent ouvertes (plages « Repos » et « Nuit », dépassement au-delà de 24h).
 
