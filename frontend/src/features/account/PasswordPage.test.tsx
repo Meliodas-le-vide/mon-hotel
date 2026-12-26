@@ -1,0 +1,58 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import { bodyOf, healthPayload, jsonResponse, mockApi, waiterUser } from '../../test/apiMock'
+import { renderApp } from '../../test/renderApp'
+
+async function remplirFormulaire(actuel: string, nouveau: string): Promise<void> {
+  await screen.findByRole('heading', { name: 'Mon mot de passe' })
+  await userEvent.type(screen.getByLabelText(/^Mot de passe actuel/), actuel)
+  await userEvent.type(screen.getByLabelText(/^Nouveau mot de passe/), nouveau)
+  await userEvent.type(screen.getByLabelText(/^Confirmation/), nouveau)
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le mot de passe' }))
+}
+
+describe('PasswordPage', () => {
+  it('change le mot de passe temporaire puis ouvre l’accueil', async () => {
+    let appelsMe = 0
+
+    const fetchMock = mockApi({
+      'GET /api/me': () => {
+        appelsMe += 1
+        return jsonResponse({ user: { ...waiterUser, must_change_password: appelsMe === 1 } })
+      },
+      'PUT /api/password': () => new Response(null, { status: 204 }),
+      'GET /api/health': () => jsonResponse(healthPayload),
+    })
+
+    renderApp('/app/mot-de-passe')
+    await remplirFormulaire('AncienMotDePasse123', 'NouveauMotDePasse456')
+
+    expect(await screen.findByRole('heading', { name: 'Bonjour Serveur' })).toBeInTheDocument()
+    expect(bodyOf(fetchMock, '/api/password')).toEqual({
+      current_password: 'AncienMotDePasse123',
+      password: 'NouveauMotDePasse456',
+      password_confirmation: 'NouveauMotDePasse456',
+    })
+  })
+
+  it('affiche l’erreur renvoyée par l’API pour un mot de passe actuel incorrect', async () => {
+    mockApi({
+      'GET /api/me': () => jsonResponse({ user: { ...waiterUser, must_change_password: true } }),
+      'PUT /api/password': () =>
+        jsonResponse(
+          {
+            message: 'Le mot de passe actuel est incorrect.',
+            errors: { current_password: ['Le mot de passe actuel est incorrect.'] },
+          },
+          422,
+        ),
+    })
+
+    renderApp('/app/mot-de-passe')
+    await remplirFormulaire('MauvaisMotDePasse', 'NouveauMotDePasse456')
+
+    expect(await screen.findByText('Le mot de passe actuel est incorrect.')).toBeInTheDocument()
+  })
+})

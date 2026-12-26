@@ -143,6 +143,25 @@ class RolesPermissionsApiTest extends TestCase
         $this->assertNotSame(['audit.view'], $adminRole->fresh()->permissions()->pluck('code')->all());
     }
 
+    public function test_le_role_responsable_bar_ne_peut_pas_recevoir_l_imputation_sur_chambre(): void
+    {
+        // DEC-009 : interdiction absolue de l'imputation sur chambre pour le bar.
+        Sanctum::actingAs($this->admin);
+
+        $barRole = Role::query()->where('code', Role::BAR_MANAGER_CODE)->firstOrFail();
+        $current = $barRole->permissions()->pluck('code')->all();
+
+        $this->putJson('/api/roles/'.$barRole->id.'/permissions', [
+            'permissions' => [...$current, Permission::RESTAURANT_ORDERS_IMPUTE],
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'permissions' => "Le rôle Responsable bar ne peut pas recevoir la permission d'imputation sur chambre (DEC-009).",
+            ]);
+
+        $this->assertNotContains(Permission::RESTAURANT_ORDERS_IMPUTE, $barRole->fresh()->permissions()->pluck('code')->all());
+    }
+
     public function test_seul_l_administrateur_consulte_et_modifie_les_roles(): void
     {
         foreach (['manager', 'reception', 'waiter', 'bar_manager', 'kitchen_manager'] as $roleCode) {

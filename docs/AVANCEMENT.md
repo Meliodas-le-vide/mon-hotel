@@ -17,19 +17,20 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 
 Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
-## Résultats des vérifications au 26/12/2026 (après le backend du lot 1)
+## Résultats des vérifications au 26/12/2026 (lot 1 terminé)
 
 | Vérification | Résultat |
 | --- | --- |
-| Tests backend (`php artisan test`) | **50 tests réussis, 356 assertions** (7 au lot 0 + 43 au lot 1) |
+| Tests backend (`php artisan test`) | **52 tests réussis, 373 assertions** (7 lot 0 + 45 lot 1) |
 | Style backend (Pint) | conforme |
 | Analyse backend (PHPStan niveau 5) | 0 erreur |
 | Format frontend (Prettier) | conforme |
 | Lint frontend (ESLint 10) | 0 erreur |
-| Tests frontend (Vitest + RTL) | 16 tests réussis (6 fichiers) — frontend du lot 1 non commencé |
-| Build frontend (`tsc -b` + `vite build`) | OK, 104 modules |
+| Tests frontend (Vitest + RTL) | **35 tests réussis (11 fichiers)** |
+| Build frontend (`tsc -b` + `vite build`) | OK, 142 modules (police Outfit locale incluse) |
 | Démonstration de fin de lot 0 | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
 | Démonstration backend lot 1 | 10 scénarios conformes (L1-01 à L1-10), voir [`RECETTE.md`](RECETTE.md) §5 |
+| Démonstration frontend lot 1 | 8 scénarios d'intégration conformes (L1-15 à L1-22), voir [`RECETTE.md`](RECETTE.md) §6 |
 
 ## Décisions prises
 
@@ -56,7 +57,7 @@ Aucune question du §24 (Q01 à Q27) n'a été tranchée pendant le lot 0 ; elle
 
 Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement).
 
-## Lot 1 — Comptes, rôles, permissions, audit : **en cours (backend terminé, frontend à venir)**
+## Lot 1 — Comptes, rôles, permissions, audit : **terminé le 26/12/2026**
 
 - Périmètre (§20) : comptes, rôles, permissions, journal d'audit.
 - Condition de fin : « Accès contrôlés et actions tracées ».
@@ -67,9 +68,16 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
   - modèles, services (`AuditService`, `UserAccountService`, `RolePermissionService`), Gate par permissions granulaires, middlewares `account.active`, `password.changed`, `AssignRequestId` ;
   - API : `/api/login`, `/api/logout`, `/api/me`, `/api/password`, `/api/users` (+ activation, désactivation, réinitialisation), `/api/roles`, `/api/permissions`, `/api/roles/{role}/permissions`, `/api/audit-logs` — contrats dans [`API.md`](API.md) ;
   - seeders : 6 rôles fixes, 17 permissions (matrice §2.3, DEC-009), comptes de démonstration locaux lus dans `backend/.env` (jamais versionnés) ;
-  - sécurité : 5 tentatives par minute, mot de passe 10 caractères + changement obligatoire, sessions révoquées, garde-fous dernier administrateur, audit en lecture seule sans secret ;
-  - tests : 43 nouveaux tests (50 au total, 356 assertions), Pint et PHPStan au vert, démonstration L1-01 à L1-10 conforme ([`RECETTE.md`](RECETTE.md) §5).
-- **Frontend : à faire** (étape suivante) : tokens Tailwind (DEC-011), composants du design system, écrans `/connexion`, `/app`, `/app/utilisateurs`, `/app/roles`, `/app/audit`, `/app/mot-de-passe`, `/app/systeme`.
+  - sécurité : 5 tentatives par minute, mot de passe 10 caractères + changement obligatoire, sessions révoquées, garde-fous dernier administrateur, audit en lecture seule sans secret, garde-fou DEC-009 sur les permissions du rôle bar ;
+  - tests : 45 tests du lot 1 (52 au total, 373 assertions), Pint et PHPStan au vert, démonstration L1-01 à L1-10 conforme ([`RECETTE.md`](RECETTE.md) §5).
+- **Frontend : terminé** le 26/12/2026 :
+  - jetons Tailwind complets (échelles `brand`, `gray`, statuts, alias sémantiques, ombres) et police Outfit auto-hébergée (`src/assets/fonts`) ;
+  - composants `components/ui` : `IconBase`, `Button`, `IconButton`, `Field`, `Input`, `PasswordInput`, `Select`, `Checkbox`, `Card`, `Badge`, `Avatar`, `PageHeader`, `FormError`, `Skeleton`, `EmptyState`, `ModalBase`, `ConfirmDialog`, `DataTable`, `Pagination`, `ToastProvider` ;
+  - gabarit `AppLayout` (barre latérale 280/90 px, menu utilisateur, déconnexion), `AuthShell` (connexion) ;
+  - services API : `client` (CSRF `X-XSRF-TOKEN`, erreurs de champ typées), `auth`, `users`, `roles`, `audit`, `health` ;
+  - session et gardes : `AuthProvider`, `RequireAuth` (redirection connexion, mot de passe temporaire imposé), `RequirePermission`, `RequireAdmin` ;
+  - écrans : `/connexion`, `/app` (accueil), `/app/utilisateurs` (liste, recherche, création/édition, activation/désactivation avec confirmation, réinitialisation), `/app/roles` (matrice à cocher avec cases verrouillées), `/app/audit` (filtres action/période/utilisateur, détail en fenêtre), `/app/mot-de-passe`, `/app/systeme` (admin) ;
+  - tests : 35 tests Vitest/RTL (11 fichiers) dont tests d'intégration des 7 écrans et des gardes ; Prettier, ESLint et build au vert.
 - Prérequis restants : Q15 pour les comptes réels (les comptes de démonstration sont fictifs et locaux, voir DEC-012).
 
 ## Tag `lot-0` (créé)

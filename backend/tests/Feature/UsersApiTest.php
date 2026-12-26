@@ -265,6 +265,28 @@ class UsersApiTest extends TestCase
         }
     }
 
+    public function test_un_serveur_avec_mot_de_passe_a_jour_recoit_403_sur_les_comptes_les_roles_et_l_audit(): void
+    {
+        // Confirmation : un serveur dont le mot de passe est déjà changé
+        // n'est plus bloqué par « password.changed » ; il reçoit bien 403
+        // pour défaut de permission sur les trois écrans d'administration.
+        $waiter = $this->createUser(['waiter'], [
+            'username' => 'serveur',
+            'must_change_password' => false,
+        ]);
+
+        Sanctum::actingAs($waiter);
+
+        foreach (['/api/users', '/api/roles', '/api/audit-logs', '/api/permissions'] as $url) {
+            $this->getJson($url)
+                ->assertStatus(403)
+                ->assertJsonPath('message', "Vous n'avez pas les droits nécessaires pour effectuer cette action.")
+                ->assertJsonMissingPath('code');
+        }
+
+        $this->assertFalse($waiter->fresh()->must_change_password);
+    }
+
     public function test_la_permission_accordee_a_un_role_suffit_sans_etre_administrateur(): void
     {
         // §2.3 : les droits sont granulaires, pas liés au nom du rôle.

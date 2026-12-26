@@ -112,19 +112,19 @@ npm install
 npm run dev                          # http://localhost:5173
 ```
 
-Page à ouvrir dans le navigateur : <http://localhost:5173>. Elle affiche l'écran « État du système » avec la carte « ✓ API joignable » lorsque la liaison avec l'API fonctionne.
+Page à ouvrir dans le navigateur : <http://localhost:5173>. Le SPA affiche l'écran **Connexion** : se connecter avec un compte de démonstration (section 4.1) ou un compte créé par l'administrateur. Après connexion : changement de mot de passe imposé si le mot de passe est temporaire, puis espace interne (`/app`) avec les écrans autorisés par le rôle (Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système).
 
 Variables de `frontend/.env.example` (facultatives, les valeurs par défaut suffisent en développement) : `VITE_APP_NAME` et `VITE_API_PROXY_TARGET` (cible du proxy Vite, `http://localhost:8000` par défaut). Le proxy relaie `/api` et `/sanctum` vers Laravel (DEC-005).
 
 ## 6. Vérifier l'installation
 
-| Commande | Résultat attendu (lot 0 + backend lot 1) |
+| Commande | Résultat attendu (lot 0 + lot 1) |
 | --- | --- |
-| `& $php artisan test` (backend) | 50 tests réussis, 356 assertions |
+| `& $php artisan test` (backend) | 52 tests réussis, 373 assertions |
 | `& $php $composer lint` (backend) | Pint : aucun écart de style |
 | `& $php $composer analyse` (backend) | PHPStan niveau 5 : 0 erreur |
-| `npm run check` (frontend) | Prettier, ESLint, 16 tests Vitest, build : tout passe (inchangé au lot 1 backend) |
-| <http://localhost:5173> | Écran « État du système » avec « API joignable » (le SPA du lot 1 arrive à l'étape suivante) |
+| `npm run check` (frontend) | Prettier, ESLint, 35 tests Vitest, build : tout passe |
+| <http://localhost:5173> | Écran **Connexion** puis espace interne du lot 1 (7 écrans) |
 | `& $php artisan db:seed` puis `tinker` | 6 rôles, 17 permissions, comptes de démo selon `.env` |
 
 Les résultats détaillés et la démonstration de fin de lot sont consignés dans [`RECETTE.md`](RECETTE.md) et [`AVANCEMENT.md`](AVANCEMENT.md).

@@ -93,7 +93,7 @@ Les 6 rôles sont fixes (`admin`, `manager`, `reception`, `waiter`, `bar_manager
 | GET | `/api/permissions` | Catalogue des 17 permissions (`code`, `label`, `module`), trié par module puis code |
 | PUT | `/api/roles/{role}/permissions` | Remplace la liste des permissions du rôle : `{ "permissions": ["rooms.view", "…"] }` (liste vide acceptée) |
 
-- `200` : rôle à jour. `422` : `permissions.{n}` (code inconnu) ou `permissions` : « Le rôle administrateur doit conserver les permissions « users.manage » et « roles.manage ». » (garde-fou contre l'enfermement, complément de DEC-012).
+- `200` : rôle à jour. `422` : `permissions.{n}` (code inconnu), `permissions` : « Le rôle administrateur doit conserver les permissions « users.manage » et « roles.manage ». » (garde-fou contre l'enfermement, complément de DEC-012), ou `permissions` : « Le rôle Responsable bar ne peut pas recevoir la permission d'imputation sur chambre (DEC-009). » (garde-fou DEC-009).
 - Audit : `role.permissions_updated` (anciennes et nouvelles listes de codes).
 
 ## 6. Journal d'audit — permission `audit.view` (administrateur et gérant)
@@ -146,8 +146,8 @@ Le contrôle est **granulaire** : les routes vérifient le code de permission (G
 | `tests/Feature/SpaLinkTest.php` | CORS avec credentials, préflight, route CSRF Sanctum |
 | `tests/Feature/AuthTest.php` | Connexion (identifiant court, casse, message générique, compte désactivé, limitation 5/min), `/api/me`, déconnexion, domaine stateful du SPA, 401/404/403 en français, `X-Request-Id` |
 | `tests/Feature/PasswordTest.php` | Blocage tant que le mot de passe temporaire n'est pas changé, changement de son propre mot de passe, règles 10 caractères + confirmation, aucun secret dans l'audit |
-| `tests/Feature/UsersApiTest.php` | Liste, recherche, création (mot de passe temporaire), modification, activation/désactivation (sessions révoquées), réinitialisation, garde-fous (auto-désactivation, dernier admin), contrôle par permission |
-| `tests/Feature/RolesPermissionsApiTest.php` | 6 rôles, 17 permissions, matrice initiale (§2.3, DEC-009), modification des permissions d'un rôle, garde-fou du rôle admin, contrôle granulaire |
+| `tests/Feature/UsersApiTest.php` | Liste, recherche, création (mot de passe temporaire), modification, activation/désactivation (sessions révoquées), réinitialisation, garde-fous (auto-désactivation, dernier admin), contrôle par permission, **serveur avec mot de passe à jour → 403 sur `/api/users`, `/api/roles`, `/api/audit-logs` et `/api/permissions`** |
+| `tests/Feature/RolesPermissionsApiTest.php` | 6 rôles, 17 permissions, matrice initiale (§2.3, DEC-009), modification des permissions d'un rôle, garde-fou du rôle admin, **garde-fou DEC-009 (le rôle bar ne peut pas recevoir l'imputation sur chambre)**, contrôle granulaire |
 | `tests/Feature/AuditLogsApiTest.php` | Accès admin + gérant, refus des autres rôles, filtres (action, utilisateur, période), contenu et absence de secret, lecture seule, `X-Request-Id` |
 | `tests/Feature/DemoUsersSeederTest.php` | Comptes de démonstration : un par rôle, mots de passe lus dans l'environnement, aucun compte sans variable, rien en production |
 

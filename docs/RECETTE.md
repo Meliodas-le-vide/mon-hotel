@@ -55,7 +55,7 @@ Détail des tests automatisés :
 
 ## 5. Recette du lot 1 — backend (26/12/2026)
 
-Périmètre vérifié : migrations, rôles, permissions, connexion, mot de passe, audit et tests. **Le frontend du lot 1 n'est pas encore livré** (écrans et design system à l'étape suivante, voir `DESIGN.md`).
+Périmètre vérifié : migrations, rôles, permissions, connexion, mot de passe, audit et tests. Le frontend du lot 1 est couvert à la section 6.
 
 ### 5.1 Scénarios exécutés sur la base de développement
 
@@ -78,22 +78,61 @@ Résultats des tests automatisés du lot 1 (PHPUnit, base `mon_hotel_testing`) :
 
 | Réf. | Vérification | Résultat observé | Statut |
 | --- | --- | --- | --- |
-| L1-11 | `& $php artisan test` | **50 tests réussis, 356 assertions** | Conforme |
+| L1-11 | `& $php artisan test` | **52 tests réussis, 373 assertions** | Conforme |
 | L1-12 | `& $php $composer lint` (Pint) | Aucun écart de style | Conforme |
 | L1-13 | `& $php $composer analyse` (PHPStan niveau 5) | 0 erreur | Conforme |
-| L1-14 | Frontend (`npm run check`) | Inchangé : 16 tests, build OK | Conforme |
+| L1-14 | Frontend (`npm run check`) | 35 tests, Prettier/ESLint conformes, build OK | Conforme |
 
-Détail des tests backend du lot 1 (43 nouveaux tests, en plus des 7 du lot 0) :
+Détail des tests backend du lot 1 (45 nouveaux tests, en plus des 7 du lot 0) :
 
 - **Authentification (10)** : connexion par identifiant court (casse ignorée, rôles/permissions renvoyés), message générique pour mot de passe incorrect et identifiant inconnu, compte désactivé refusé (403) et audité, limitation à 5 échecs par minute (429 + `Retry-After`), reconnaissance du domaine stateful du SPA, `/api/me` en 401 français, déconnexion (session fermée + audit), compte désactivé bloqué sur l'API (403), 404 français.
 - **Mot de passe (6)** : blocage des routes protégées tant que le mot de passe temporaire n'est pas changé (403 `password_change_required`), changement de son propre mot de passe (`must_change_password` retombe, accès rétabli), mot de passe actuel exigé, 10 caractères + confirmation, aucun secret dans l'audit, authentification requise.
-- **Comptes (11)** : liste paginée avec rôles, recherche, création avec mot de passe temporaire, validations (identifiant unique, rôles, mot de passe), modification (audit ancien/nouveau), désactivation/réactivation (sessions supprimées), refus d'auto-désactivation, protection du dernier administrateur actif, réinitialisation temporaire + révocation des sessions, refus des autres rôles (403) et contrôle granulaire par permission.
-- **Rôles et permissions (7)** : 6 rôles + 17 permissions, matrice initiale conforme au §2.3 et à DEC-009 (bar sans imputation), modification des permissions d'un rôle (audit), code inconnu refusé, garde-fou du rôle administrateur, accès réservé à l'administrateur, permission accordée ouvrant l'accès sans changer de rôle.
+- **Comptes (12)** : liste paginée avec rôles, recherche, création avec mot de passe temporaire, validations (identifiant unique, rôles, mot de passe), modification (audit ancien/nouveau), désactivation/réactivation (sessions supprimées), refus d'auto-désactivation, protection du dernier administrateur actif, réinitialisation temporaire + révocation des sessions, refus des autres rôles (403), contrôle granulaire par permission, **serveur avec mot de passe à jour → 403 sur les comptes, les rôles, l'audit et le catalogue des permissions (sans code `password_change_required`)**.
+- **Rôles et permissions (8)** : 6 rôles + 17 permissions, matrice initiale conforme au §2.3 et à DEC-009 (bar sans imputation), modification des permissions d'un rôle (audit), code inconnu refusé, garde-fou du rôle administrateur, **garde-fou DEC-009 : le rôle Responsable bar ne peut pas recevoir `restaurant.orders.impute` (422)**, accès réservé à l'administrateur, permission accordée ouvrant l'accès sans changer de rôle.
 - **Audit (6)** : accès admin + gérant, refus des autres rôles, filtres action / utilisateur / période, contenu complet sans secret, `X-Request-Id` sur chaque réponse et dans l'entrée, lecture seule (mise à jour refusée).
 - **Comptes de démonstration (3)** : aucun compte sans variable d'environnement, un compte par rôle avec le mot de passe de l'environnement, rien en production.
 
 ### 5.2 Limites connues du lot 1 backend
 
-- Les écrans du lot 1 (connexion, utilisateurs, rôles, audit, mot de passe) restent à développer : la vérification se fait pour l'instant par les tests automatiques et les appels HTTP décrits dans [`DEPLOIEMENT.md`](DEPLOIEMENT.md) §4.1 et [`API.md`](API.md).
-- Aucun test de navigateur automatisé ; la démonstration visuelle du lot 1 sera faite après le frontend.
+- Aucun test de navigateur automatisé (pas d'outil E2E) : la démonstration visuelle des écrans est à confirmer par le propriétaire du projet (voir §6.3).
+
+## 6. Recette du lot 1 — frontend (26/12/2026)
+
+Design system, gabarit, services API, session et 7 écrans livrés conformément à `DESIGN.md` et DEC-014.
+
+### 6.1 Vérifications automatisées
+
+| Réf. | Vérification | Résultat observé | Statut |
+| --- | --- | --- | --- |
+| L1-15 | `npm run check` → Prettier | Conforme | Conforme |
+| L1-16 | `npm run check` → ESLint | 0 erreur | Conforme |
+| L1-17 | `npm run check` → Vitest | **35 tests réussis (11 fichiers)** | Conforme |
+| L1-18 | `npm run check` → build | 142 modules ; police Outfit locale copiée dans `dist/assets` | Conforme |
+
+Tests frontend (35) :
+
+- **Client API (9)** : cookie de session, en-tête JSON, jeton CSRF `X-XSRF-TOKEN`, API injoignable, 5xx sans détail, erreurs de champ 422, code métier 403, 204, `/sanctum/csrf-cookie`.
+- **Badge (2)**, **formatage de date (2)**, **liaison API (1)**, **écran État du système (2)**.
+- **Routage et gardes (6)** : redirection visiteur → connexion ; accueil + navigation admin ; mot de passe temporaire imposé ; accès refusé sans lien mort ; page introuvable ; déconnexion → connexion.
+- **Connexion (3)** : succès (CSRF + POST + arrivée sur l'accueil), message générique sous le champ, limitation 429.
+- **Mon mot de passe (2)** : changement du mot de passe temporaire puis accueil ; erreur renvoyée par l'API.
+- **Utilisateurs (3)** : liste avec rôles/états/pagination ; désactivation après confirmation ; création en fenêtre.
+- **Rôles & permissions (2)** : matrice avec cases verrouillées (admin, bar DEC-009) ; coche + confirmation + PUT.
+- **Journal d'audit (3)** : liste + fenêtre de détail ; filtres action/utilisateur/période ; filtre utilisateur masqué pour le gérant.
+
+### 6.2 Scénarios d'intégration vérifiés (L1-19 à L1-22)
+
+| Réf. | Scénario | Résultat |
+| --- | --- | --- |
+| L1-19 | Visiteur sur `/app` → redirigé vers `/connexion` | Conforme (test) |
+| L1-20 | Connexion réussie → accueil « Bonjour … », lien API, raccourcis selon permissions | Conforme (test) |
+| L1-21 | Compte avec mot de passe temporaire → `/app/mot-de-passe` imposé, autres écrans inaccessibles | Conforme (test) |
+| L1-22 | Rôle sans permission (serveur) → « Accès refusé », aucun lien d'administration dans la barre latérale | Conforme (test) |
+
+### 6.3 Démonstration visuelle à confirmer par le propriétaire
+
+1. Démarrer le backend (`artisan serve --port=8000`) puis le frontend (`npm run dev`, <http://localhost:5173>).
+2. Se connecter avec un compte de démonstration dont le mot de passe est renseigné dans `backend/.env` (voir [`DEPLOIEMENT.md`](DEPLOIEMENT.md) §4.1) : l'écran de connexion s'affiche, puis le changement de mot de passe est imposé.
+3. Parcourir les écrans : Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système ; vérifier que la barre latérale n'affiche que les écrans autorisés selon le rôle.
+4. Se reconnecter avec un autre rôle (gérant, serveur…) pour vérifier les restrictions d'accès et la présence de `/app/systeme` réservé à l'administrateur.
 

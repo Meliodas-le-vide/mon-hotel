@@ -19,6 +19,8 @@ class Permission extends Model
 
     public const AUDIT_VIEW = 'audit.view';
 
+    public const RESTAURANT_ORDERS_IMPUTE = 'restaurant.orders.impute';
+
     /**
      * Le rôle administrateur doit toujours conserver ces permissions
      * (garde-fou contre l'enfermement, complément de DEC-012).

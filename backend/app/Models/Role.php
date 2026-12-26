@@ -15,6 +15,8 @@ class Role extends Model
 {
     public const ADMIN_CODE = 'admin';
 
+    public const BAR_MANAGER_CODE = 'bar_manager';
+
     /**
      * @return BelongsToMany<Permission, $this>
      */

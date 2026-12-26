@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : en cours — backend terminé, frontend à venir** (design validé : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)).
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Prochaine étape : lot 2 (chambres, états, paramètres).**
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture `d013daf`.
 
-Le backend du lot 1 (authentification Sanctum, comptes, rôles, permissions, journal d'audit) est en place et testé ; les écrans correspondants du SPA arrivent à l'étape suivante. Les lots 2 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon mot de passe, état du système). Les lots 2 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
 ## Documentation
 
@@ -30,10 +30,10 @@ Le backend du lot 1 (authentification Sanctum, comptes, rôles, permissions, jou
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-014) |
-| [`docs/DESIGN.md`](docs/DESIGN.md) | Design system proposé pour le lot 1 : palette jaune foncé + gris, composants, écrans (à valider) |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Design system validé et implémenté : palette jaune foncé + gris, composants, écrans |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
-| [`docs/MODELE_DONNEES.md`](docs/MODELE_DONNEES.md) | Tables créées au lot 0, seeder, commandes |
+| [`docs/MODELE_DONNEES.md`](docs/MODELE_DONNEES.md) | Tables des lots 0 et 1, seeders, commandes |
 | [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md) | Installation complète du poste et dépannage |
 | [`docs/RECETTE.md`](docs/RECETTE.md) | Scénarios de recette et démonstration du lot 0 |
 | [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md) | Avancement par lot, résultats, questions ouvertes |
@@ -95,9 +95,9 @@ Outils installés : Laravel 13.49.0, Laravel Sanctum 4.5, PHPUnit 12.5, Laravel 
 
 La procédure d'installation complète du poste (MySQL, `.env`, dépannage) est décrite dans [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
 
-## Frontend — démarrage local (lot 0, étapes E3 à E5)
+## Frontend — démarrage local (lots 0 et 1)
 
-Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Au lot 0, elle n'affiche qu'un écran « État du système », qui vérifie la liaison avec l'API via `GET /api/health` : aucun écran métier n'existe encore.
+Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Au lot 1, elle propose l'écran de connexion et l'espace interne : Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système — chacun filtré par les permissions du rôle (design : `docs/DESIGN.md`).
 
 **Prérequis** : Node.js 26 (`.nvmrc` et champ `engines` du `package.json` — DEC-003) et le backend démarré sur `http://localhost:8000`.
 
@@ -113,7 +113,7 @@ npm run build          # vérification TypeScript + build de production (dist/)
 npm run check          # tout : format, lint, tests et build
 ```
 
-- **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000).
+- **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000) : écran de connexion, puis espace interne du lot 1 (Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système) selon le rôle.
 - Le SPA n'appelle jamais l'API en direct : le proxy Vite relaie `/api` et `/sanctum` vers `http://localhost:8000`, ce qui garde le cookie de session Sanctum sur une seule origine (décision DEC-005). La cible du proxy se change avec la variable d'environnement `VITE_API_PROXY_TARGET`.
 - Si le backend n'est pas démarré, l'écran affiche l'état « erreur » en français et un bouton « Réessayer » (cahier des charges §4.2).
 - Tous les appels HTTP passent par `src/services/api/` (`fetch` avec `credentials: 'include'`) ; le détail technique d'une erreur serveur n'est jamais affiché (§13.1).
@@ -125,12 +125,12 @@ Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, Tail
 
 ## Qualité et tests
 
-| Périmètre | Commande | Résultat au lot 0 |
+| Périmètre | Commande | Résultat (fin du lot 1) |
 | --- | --- | --- |
-| Tests backend | `& $php artisan test` | 7 tests, 26 assertions |
+| Tests backend | `& $php artisan test` | 52 tests, 373 assertions |
 | Style backend | `& $php $composer lint` | Pint conforme |
 | Analyse backend | `& $php $composer analyse` | PHPStan niveau 5 : 0 erreur |
-| Frontend (tout) | `npm run check` | Prettier, ESLint, 16 tests, build : OK |
+| Frontend (tout) | `npm run check` | Prettier, ESLint, 35 tests, build : OK |
 
 Le détail des scénarios et les résultats observés sont dans [`docs/RECETTE.md`](docs/RECETTE.md) ; l'état d'avancement est suivi dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 

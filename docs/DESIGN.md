@@ -241,7 +241,7 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 5. Tests Vitest/RTL par composant et par écran ; tests Feature PHPUnit côté backend pour les règles et permissions.
 6. Mise à jour de `docs/RECETTE.md`, `docs/AVANCEMENT.md` et `docs/DESIGN.md` (statut « validé ») après la démonstration du lot 1.
 
-**Statut du document : validé le 26/12/2026.** L'implémentation frontend peut commencer (le backend du lot 1 est terminé ; les écrans du lot 1 restent à développer).
+**Statut du document : validé le 26/12/2026 et implémenté au lot 1** (jetons Tailwind, composants, gabarit, écrans `/connexion`, `/app`, `/app/utilisateurs`, `/app/roles`, `/app/audit`, `/app/mot-de-passe`, `/app/systeme`).
 
 
 

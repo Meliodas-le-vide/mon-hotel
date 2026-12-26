@@ -28,22 +28,30 @@ class DemoUsersSeederTest extends TestCase
         'DEMO_KITCHEN_MANAGER_PASSWORD',
     ];
 
+    /**
+     * Neutralise les variables de démonstration éventuellement présentes dans
+     * backend/.env (les tests ne dépendent pas des valeurs locales, qui ne sont
+     * jamais lues ni affichées).
+     */
+    private function clearDemoEnv(): void
+    {
+        foreach ($this->envVars as $var) {
+            unset($_ENV[$var], $_SERVER[$var]);
+            putenv($var.'=');
+        }
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seedRolesAndPermissions();
-
-        foreach ($this->envVars as $var) {
-            putenv($var);
-        }
+        $this->clearDemoEnv();
     }
 
     protected function tearDown(): void
     {
-        foreach ($this->envVars as $var) {
-            putenv($var);
-        }
+        $this->clearDemoEnv();
 
         parent::tearDown();
     }
@@ -61,6 +69,8 @@ class DemoUsersSeederTest extends TestCase
 
         foreach (DemoUsersSeeder::accounts() as $account) {
             $passwords[$account['username']] = $this->randomPassword();
+            $_ENV[$account['env']] = $passwords[$account['username']];
+            $_SERVER[$account['env']] = $passwords[$account['username']];
             putenv($account['env'].'='.$passwords[$account['username']]);
         }
 

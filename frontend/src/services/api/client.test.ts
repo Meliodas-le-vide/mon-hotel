@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiFetch } from './client'
+import { ApiError, apiFetch, ensureCsrfCookie } from './client'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -9,7 +9,15 @@ function jsonResponse(body: unknown, status = 200): Response {
   })
 }
 
+function effacerCookieCsrf(): void {
+  document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+}
+
 describe('apiFetch', () => {
+  afterEach(() => {
+    effacerCookieCsrf()
+  })
+
   it('envoie le cookie de session Sanctum et accepte une réponse JSON', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -39,6 +47,22 @@ describe('apiFetch', () => {
         method: 'POST',
         credentials: 'include',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      }),
+    )
+  })
+
+  it('ajoute le jeton CSRF du cookie XSRF-TOKEN aux requêtes mutantes', async () => {
+    document.cookie = 'XSRF-TOKEN=jeton-csrf-test; path=/'
+
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiFetch('/api/exemple', { method: 'PUT', body: JSON.stringify({ a: 1 }) })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/exemple',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'X-XSRF-TOKEN': 'jeton-csrf-test' }),
       }),
     )
   })
@@ -75,17 +99,47 @@ describe('apiFetch', () => {
     expect((erreur as ApiError).message).not.toContain('SQLSTATE')
   })
 
-  it("reprend le message français d'une erreur de validation (422)", async () => {
+  it("reprend le message français et les erreurs de champ d'une validation (422)", async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(jsonResponse({ message: 'Le nom est obligatoire.' }, 422)),
+      vi.fn<typeof fetch>().mockResolvedValue(
+        jsonResponse(
+          {
+            message: 'Le nom est obligatoire.',
+            errors: { name: ['Le nom est obligatoire.'], username: ['Identifiant déjà utilisé.'] },
+          },
+          422,
+        ),
+      ),
     )
 
-    await expect(apiFetch('/api/exemple')).rejects.toMatchObject({
-      status: 422,
-      message: 'Le nom est obligatoire.',
+    const erreur = await apiFetch('/api/exemple').catch((error: unknown) => error)
+
+    expect(erreur).toMatchObject({ status: 422, message: 'Le nom est obligatoire.' })
+    expect((erreur as ApiError).fieldError('username')).toBe('Identifiant déjà utilisé.')
+    expect((erreur as ApiError).fieldError('inconnu')).toBeNull()
+  })
+
+  it('expose le code métier renvoyé par l’API (mot de passe temporaire)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockResolvedValue(
+        jsonResponse(
+          {
+            message: "Vous devez d'abord changer votre mot de passe.",
+            code: 'password_change_required',
+          },
+          403,
+        ),
+      ),
+    )
+
+    const erreur = await apiFetch('/api/users').catch((error: unknown) => error)
+
+    expect(erreur).toMatchObject({
+      status: 403,
+      code: 'password_change_required',
+      message: "Vous devez d'abord changer votre mot de passe.",
     })
   })
 
@@ -96,5 +150,17 @@ describe('apiFetch', () => {
     )
 
     await expect(apiFetch('/api/exemple')).resolves.toBeUndefined()
+  })
+
+  it('demande le cookie CSRF Sanctum via /sanctum/csrf-cookie', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await ensureCsrfCookie()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/sanctum/csrf-cookie',
+      expect.objectContaining({ credentials: 'include' }),
+    )
   })
 })

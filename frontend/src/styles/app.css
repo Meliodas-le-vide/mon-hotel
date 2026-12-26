@@ -1,29 +1,93 @@
-/*
- * Feuille de style du socle — Tailwind CSS 4 (décision DEC-010).
- *
- * Les jetons de thème sont déclarés dans `@theme` : ils deviennent des
- * utilitaires (bg-primaire, text-texte-attenue, border-bordure…). Les classes
- * utilitaires sont écrites directement dans les composants ; ce fichier ne
- * garde que l'import de Tailwind, les jetons et les règles de base.
- */
-
 @import 'tailwindcss';
 
-@theme {
-  --color-fond: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-texte: #1b2430;
-  --color-texte-attenue: #4c5664;
-  --color-bordure: #d5dae1;
-  --color-primaire: #1f4f8a;
-  --color-primaire-fonce: #163a67;
-  --color-succes: #1d6b3f;
-  --color-succes-fond: #e6f4ec;
-  --color-erreur: #a12622;
-  --color-erreur-fond: #fbeaea;
-  --color-focus: #f0a30a;
+/*
+ * Feuille de style du SPA — Tailwind CSS 4 (DEC-010) et identité visuelle
+ * Klanman Hôtel (DEC-011) : jaune foncé (brand) et gris froid (gray).
+ * Les jetons déclarés dans `@theme` deviennent des utilitaires Tailwind
+ * (bg-primaire, text-titre, border-bordure…).
+ */
 
-  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+@font-face {
+  font-family: 'Outfit';
+  src: url('../assets/fonts/outfit-latin-wght.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Jaune foncé — échelle d'identité (DEC-011) */
+  --color-brand-25: #fdfaf0;
+  --color-brand-50: #fbf4dc;
+  --color-brand-100: #f6e7b4;
+  --color-brand-200: #edd383;
+  --color-brand-300: #e0ba4f;
+  --color-brand-400: #cfa022;
+  --color-brand-500: #b8860b;
+  --color-brand-600: #9c7108;
+  --color-brand-700: #7e5a05;
+  --color-brand-800: #5e4304;
+  --color-brand-900: #403002;
+  --color-brand-950: #2a1f01;
+
+  /* Gris froid (repris de la référence) */
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #e4e7ec;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #0c111d;
+
+  /* Statuts */
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+  --color-warning-700: #b54708;
+  --color-error-50: #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+  --color-info-50: #f0f9ff;
+  --color-info-500: #0ba5ec;
+  --color-info-700: #026aa2;
+
+  /* Jetons sémantiques (DESIGN.md §2.4) */
+  --color-fond: #f9fafb;
+  --color-surface: #ffffff;
+  --color-bordure: #e4e7ec;
+  --color-bordure-subtile: #f2f4f7;
+  --color-texte: #344054;
+  --color-titre: #101828;
+  --color-texte-attenue: #667085;
+  --color-primaire: #7e5a05;
+  --color-primaire-survol: #5e4304;
+  --color-primaire-clair: #fbf4dc;
+  --color-focus: #b8860b;
+
+  /* Ombres (reprises de la référence) */
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-md:
+    0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-theme-lg:
+    0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-theme-xl:
+    0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03);
 }
 
 @layer base {

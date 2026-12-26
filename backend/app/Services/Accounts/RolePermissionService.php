@@ -33,6 +33,7 @@ class RolePermissionService
             }
 
             $this->guardAdminRole($role, $codes);
+            $this->guardBarImputation($role, $codes);
 
             $old = $role->permissions()->pluck('code')->sort()->values()->all();
 
@@ -54,6 +55,24 @@ class RolePermissionService
 
             return $role;
         });
+    }
+
+    /**
+     * DEC-009 : aucune permission d'imputation sur chambre pour un rôle du bar.
+     *
+     * @param  list<string>  $codes
+     */
+    private function guardBarImputation(Role $role, array $codes): void
+    {
+        if ($role->code !== Role::BAR_MANAGER_CODE) {
+            return;
+        }
+
+        if (in_array(Permission::RESTAURANT_ORDERS_IMPUTE, $codes, true)) {
+            throw ValidationException::withMessages([
+                'permissions' => "Le rôle Responsable bar ne peut pas recevoir la permission d'imputation sur chambre (DEC-009).",
+            ]);
+        }
     }
 
     /**
