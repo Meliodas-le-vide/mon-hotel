@@ -13,7 +13,7 @@ Application web interne en français destinée à un établissement unique : hô
 | --- | --- | --- |
 | E0 | Poste de travail : MySQL, PHP 8.3, SSH GitHub | Fait |
 | E1 | Dépôt Git : `.gitignore`, `.gitattributes`, README, premier commit | Fait |
-| E2 | Backend Laravel (`backend/`) | À faire |
+| E2 | Backend Laravel (`backend/`) | Fait |
 | E3 | Frontend React + Vite + TypeScript (`frontend/`) | À faire |
 | E4 | Liaison API ↔ SPA (tests de fumée) | À faire |
 | E5 | Qualité et tests | À faire |
@@ -44,14 +44,35 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 
 ```text
 mon-hotel/
-├── backend/          # API Laravel (créé à l'étape E2 du lot 0)
+├── backend/          # API Laravel 13 (PHP 8.3, MySQL, Sanctum) — lot 0, étape E2
 ├── frontend/         # Application React + Vite + TypeScript (étape E3)
 └── docs/             # Cahier des charges, décisions, puis documentation technique
 ```
 
-## Commandes de démarrage
+## Backend — démarrage local (lot 0, étape E2)
 
-Elles seront documentées dans `docs/DEPLOIEMENT.md` (étape E6 du lot 0), au fur et à mesure de la création des projets Laravel (E2) et React (E3).
+Le backend est une API Laravel 13 (PHP 8.3) qui n'expose pour l'instant que deux points de santé : `/up` (Laravel) et `/api/health` (JSON). Aucune route métier n'existe encore.
+
+**Prérequis** : MySQL de Laragon démarré ; bases `mon_hotel` et `mon_hotel_testing` créées ; utilisateur MySQL `mon_hotel` autorisé sur les deux ; `backend/.env` renseigné (copié depuis `backend/.env.example`, avec `DB_PASSWORD` et `APP_KEY`).
+
+> Sur ce poste, la commande `php` du PATH pointe vers Herd Lite (PHP 8.5). Le projet utilise **PHP 8.3 de Laragon** : appelez-le explicitement.
+
+```powershell
+$php = 'C:\laragon\bin\php\php-8.3.38-Win32-vs16-x64\php.exe'
+$composer = 'C:\laragon\bin\composer\composer.phar'
+
+Set-Location C:\laragon\www\mon-hotel\backend
+
+& $php artisan serve --port=8000   # http://localhost:8000/up et http://localhost:8000/api/health
+& $php artisan migrate             # migrations (tables par défaut + tables Sanctum)
+& $php artisan test                # tests PHPUnit (base mon_hotel_testing)
+& $php $composer lint              # Laravel Pint (style de code)
+& $php $composer analyse           # Larastan / PHPStan niveau 5
+```
+
+Outils installés : Laravel 13.11, Laravel Sanctum 4.5, PHPUnit 12.5, Laravel Pint, Larastan 3.16.
+
+Le démarrage du frontend React sera documenté à l'étape E3, et la procédure d'installation complète dans `docs/DEPLOIEMENT.md` à l'étape E6.
 
 ## Règles de travail
 
