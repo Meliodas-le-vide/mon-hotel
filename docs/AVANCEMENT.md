@@ -15,7 +15,7 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 | E6 | Documentation de socle : `ARCHITECTURE`, `API`, `MODELE_DONNEES`, `DEPLOIEMENT`, `RECETTE`, `AVANCEMENT` | Fait | commit de clôture du lot 0 |
 | E8 | Démonstration de fin de lot : scénarios LOT0-01 à LOT0-14 | Fait (voir [`RECETTE.md`](RECETTE.md)) | commit de clôture du lot 0 |
 
-Le tag Git `lot-0` prévu par DEC-007 **n'a pas encore été créé** : il est laissé au propriétaire du projet.
+Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
 ## Résultats des vérifications au 26/12/2026
 
@@ -44,6 +44,10 @@ Le tag Git `lot-0` prévu par DEC-007 **n'a pas encore été créé** : il est l
 | DEC-008 | Périmètre du lot 0 | 26/12/2026 |
 | DEC-009 | Bar : aucune imputation sur chambre | 26/12/2026 |
 | DEC-010 | Tailwind CSS 4 pour les styles du SPA | 26/12/2026 |
+| DEC-011 | Identité visuelle : palette jaune foncé + gris froid, icône provisoire, thème clair, Outfit locale | 26/12/2026 |
+| DEC-012 | Comptes et authentification : identifiant court, 6 rôles fixes, permissions par rôle, gestion par l'admin | 26/12/2026 |
+| DEC-013 | Journal d'audit du lot 1 : comptes, rôles/permissions, connexions (succès et échecs), sans secret | 26/12/2026 |
+| DEC-014 | Frontend du lot 1 : routes `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde | 26/12/2026 |
 
 ## Questions ouvertes
 
@@ -51,17 +55,21 @@ Aucune question du §24 (Q01 à Q27) n'a été tranchée pendant le lot 0 ; elle
 
 Questions utiles avant le lot 1 : **Q15** (nombre de comptes utilisateurs et employés concernés), **Q09** (modes de paiement), **Q19** (nom officiel de l'établissement).
 
-## Prochain lot : lot 1 — Comptes, rôles, permissions, audit
+## Lot 1 — Comptes, rôles, permissions, audit : **en préparation**
 
 - Périmètre (§20) : comptes, rôles, permissions, journal d'audit.
 - Condition de fin : « Accès contrôlés et actions tracées ».
-- État : **non commencé** (aucune route de connexion, aucun rôle, aucune table métier à ce jour).
-- Prérequis : réponse à Q15 pour les comptes de démonstration ; tag `lot-0` à créer par le propriétaire.
+- **Cadrage : terminé** le 26/12/2026 — réponses du propriétaire tracées dans DEC-011 à DEC-014.
+- **Design : proposé** dans [`DESIGN.md`](DESIGN.md) (palette jaune foncé + gris froid, composants, écrans du lot 1) — **en attente de validation**.
+- **Code applicatif : non commencé** (aucune route de connexion, aucun rôle, aucune table métier à ce jour) ; l'implémentation démarre après validation de `DESIGN.md`.
+- Prérequis restants : Q15 pour les comptes réels (les comptes de démonstration sont fictifs et locaux, voir DEC-012).
 
-## Pour créer le tag `lot-0` (non exécuté)
+## Tag `lot-0` (créé)
 
 ```powershell
 Set-Location C:\laragon\www\mon-hotel
-git tag -a lot-0 -m "Lot 0 - socle technique (E0 a E8)"
+git tag -a lot-0 d013daf -m "Lot 0 - socle technique (E0 a E8)"
 git push origin lot-0
 ```
+
+Exécuté le 26/12/2026 après vérification : frontend 16 tests + build, backend 7 tests / 26 assertions, Pint et PHPStan sans erreur.

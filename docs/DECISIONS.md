@@ -18,6 +18,10 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-008 | Périmètre du lot 0 | Socle technique + Sanctum/CORS configurés, sans route de login ni table métier | Propriétaire du projet | 26/12/2026 |
 | DEC-009 | Bar : aucune imputation sur chambre | Interdiction absolue pour tous les profils (RG018) — cahier des charges corrigé | Propriétaire du projet | 26/12/2026 |
 | DEC-010 | Styles du SPA | Tailwind CSS 4 (plugin Vite officiel) | Propriétaire du projet | 26/12/2026 |
+| DEC-011 | Identité visuelle du SPA | Palette jaune foncé + gris froid, icône provisoire, thème clair, police Outfit locale | Propriétaire du projet | 26/12/2026 |
+| DEC-012 | Comptes, rôles, permissions et authentification (lot 1) | Nom d'utilisateur court, 6 rôles fixes, permissions par rôle, gestion par l'admin seul | Propriétaire du projet | 26/12/2026 |
+| DEC-013 | Journal d'audit du lot 1 | Comptes, rôles/permissions, connexions (succès et échecs) ; jamais de mot de passe ni de jeton | Propriétaire du projet | 26/12/2026 |
+| DEC-014 | Routes, écrans et dépendances du frontend (lot 1) | `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde de la référence | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -105,6 +109,59 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 - **Sections concernées :** §1.2, §13.3 (lisibilité, contraste, cibles tactiles), §14.2, §23.1.
 - **Remarque :** Tailwind reste un outil de présentation ; les règles métier, calculs et contrôles d'accès restent côté backend (§1.2, §14.1). La question ouverte notée à l'étape E3 est donc close.
 
+## DEC-011 — Identité visuelle du SPA
+
+- **Question :** quelles couleurs, quelle icône, quel thème et quelle police retenir pour le SPA, les couleurs de l'établissement étant le jaune foncé et le gris, sans codes officiels ni logo fournis à ce jour ? Le design doit s'inspirer uniquement de `_references/hotel-react` (sans sa logique).
+- **Options étudiées :** codes officiels et logo à attendre ; palette construite autour du jaune foncé et du gris froid de la référence avec une icône provisoire ; mode sombre ou thème clair ; police système ou Outfit.
+- **Décision retenue :**
+  - **Palette proposée** dans [`DESIGN.md`](DESIGN.md) : échelle `brand-50…950` autour de `#B8860B` (jaune foncé), avec `brand-700` (`#7E5A05`) comme couleur des actions primaires (contraste AA avec le texte blanc) ; **gris froid** `gray-25…950` repris de la référence ; statuts `success`, `warning`, `error`, `info` repris de la référence.
+  - **Icône provisoire** : cloche de réception dans un carré jaune foncé (aucun logo fourni).
+  - **Thème clair uniquement** au lot 1 ; jetons nommés pour permettre un thème sombre ultérieur.
+  - **Police Outfit auto-hébergée** (fichiers `.woff2` locaux, aucun appel réseau — §1.6).
+  - Seul le **design** de la référence (MIT, © 2026 Danilo Quinelato) est repris : barre latérale, cartes, plan des chambres, fenêtres modales, badges, écran de connexion, icônes. Aucun store, aucune donnée fictive, aucune logique métier.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §1.6, §13.3, §14.2, §23.1.
+
+## DEC-012 — Comptes, rôles, permissions et authentification (lot 1)
+
+- **Question :** comment traiter les points laissés ouverts par les §2 et §15.1 pour le lot 1 : identifiant de connexion, ensemble de rôles, portée des permissions, gestion des comptes, comptes de démonstration, sécurité des mots de passe ?
+- **Décision retenue :**
+  - **Identifiant de connexion :** nom d'utilisateur court unique (`username`) ; l'e-mail est facultatif.
+  - **Table `users` uniquement** : pas de table `employees` ni de colonne `employee_id` au lot 1 (reporté au lot traitant des employés).
+  - **6 rôles fixes** issus du §2.1, avec codes techniques : `admin`, `manager` (gérant), `reception` (réceptionniste), `waiter` (serveur), `bar_manager` (responsable bar), `kitchen_manager` (responsable cuisine). **Aucun rôle personnalisé** : l'administrateur coche ou décoche les permissions des rôles.
+  - **Permissions granulaires par code** (ex. `rooms.view`, `reservations.create`, `users.manage`), attribuées **uniquement via les rôles** (`role_permission`) ; un utilisateur peut cumuler plusieurs rôles (`user_role`, §2.2) ; pas de permission directe à l'utilisateur.
+  - **Matrice §2.3** appliquée telle quelle ; les cellules « Selon autorisation » et « Non ou limité » ne sont **pas accordées au seed** et peuvent être attribuées par l'administrateur. Précision DEC-009 : aucune permission d'imputation sur chambre pour les rôles du bar.
+  - **Gestion des comptes et des rôles réservée à l'administrateur** ; le gérant n'a **aucun accès** (ni lecture) à cette gestion.
+  - **Garde-fous :** un administrateur ne peut pas désactiver son propre compte ; impossible de retirer le dernier rôle administrateur actif.
+  - **Comptes de démonstration :** un compte fictif par rôle (6), **en local uniquement**. Les mots de passe sont lus dans `backend/.env` (variables dédiées, vides dans `.env.example`) ; ils ne sont **jamais écrits dans Git ni dans la documentation**. Les tests génèrent leurs propres mots de passe aléatoires.
+  - **Mot de passe :** 10 caractères minimum ; changement **obligatoire à la première connexion** et après une réinitialisation par l'administrateur ; chaque utilisateur peut changer son propre mot de passe à tout moment.
+  - **Limitation des tentatives :** 5 échecs par minute par identifiant + IP, message d'erreur générique, réponse 429 (§13.1, §16).
+  - **Compte désactivé :** ne peut plus ouvrir de session (§2.2) et ses requêtes authentifiées sont refusées.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §2.1, §2.2, §2.3, §13.1, §15.1, §16, §22 ; DEC-009.
+
+## DEC-013 — Journal d'audit du lot 1
+
+- **Question :** quels événements tracer dès le lot 1, avec quel contenu, et qui peut consulter le journal ?
+- **Décision retenue :**
+  - **Événements tracés au lot 1 :** création, modification, désactivation et réactivation d'un compte ; réinitialisation d'un mot de passe par l'administrateur ; changement de mot de passe par l'utilisateur ; modification des rôles d'un utilisateur ; modification des permissions d'un rôle ; **connexion réussie, échec de connexion et déconnexion**. Les autres événements du §18 seront ajoutés avec les lots métier correspondants.
+  - **Contenu d'une entrée :** utilisateur responsable (ou identifiant tenté pour un échec de connexion), action, entité, identifiant de l'entité, date UTC, anciennes et nouvelles valeurs utiles, adresse IP, agent utilisateur, identifiant de requête. **Ne jamais enregistrer de mot de passe, de jeton, de cookie ni d'identifiant de session.**
+  - **Consultation :** administrateur et gérant uniquement (matrice §2.3), en lecture seule, liste paginée avec filtres (utilisateur, action, période) et détail d'une entrée. Journal **non modifiable** par les utilisateurs et **sans purge**.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §18, §2.3, §13.1.
+
+## DEC-014 — Routes, écrans et dépendances du frontend (lot 1)
+
+- **Question :** quelles routes, quels écrans et quelles dépendances frontend pour le lot 1 ?
+- **Décision retenue :**
+  - **Routes :** `/connexion` pour la connexion ; espace interne sous `/app/...` ; `/` redirige vers `/app` (ou `/connexion` si non connecté). L'écran « État du système » du lot 0 est **déplacé en `/app/systeme`** (administrateur).
+  - **Écrans :** Connexion ; Accueil (`/app`) ; Utilisateurs (`/app/utilisateurs`, admin) ; Rôles & permissions (`/app/roles`, admin) ; Journal d'audit (`/app/audit`, admin et gérant) ; Mon mot de passe (`/app/mot-de-passe`, tout utilisateur connecté, imposé à la première connexion) ; État du système (`/app/systeme`, admin).
+  - **Barre latérale :** seuls les écrans livrés sont affichés, dans des sections prêtes à accueillir les lots suivants ; aucune entrée morte. Le masquage côté SPA est ergonomique : les permissions restent vérifiées côté Laravel (§1.2, §13.1).
+  - **Dépendances :** aucune bibliothèque de la référence n'est reprise (Zustand, i18n, Formik, Yup, TanStack Table, ApexCharts, PWA) ; formulaires en React contrôlé, tableaux et jeu d'icônes SVG internes, client `fetch` existant (§23.3).
+  - Le détail visuel (couleurs, composants, patterns) est dans [`DESIGN.md`](DESIGN.md), à valider avant implémentation.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §4.1, §4.2, §14.4, §23.3.
+
 ---
 
 ## Questions encore ouvertes
@@ -112,4 +169,6 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 Elles restent listées au §24 du cahier des charges (Q01 à Q27) et ne doivent pas être tranchées par hypothèse. Les décisions ci-dessus ne les modifient pas, à l'exception des points explicitement corrigés par DEC-009 (§7.2 et §2.3).
 
 Question ouverte hors §24, apparue à l'étape E3 et **close à l'étape E5** : le choix des styles du SPA (Tailwind CSS ou CSS natif) est tranché par la décision **DEC-010** en faveur de Tailwind CSS 4, installé et utilisé par le socle.
+
+Précisions apportées par les décisions du lot 1 : **Q15** (nombre de comptes réels et d'employés) reste ouverte — les comptes de démonstration de DEC-012 sont fictifs, locaux et sans valeur d'exploitation ; **Q19** (nom officiel) reste ouverte — « KLANMAN Hôtel » demeure provisoire (DEC-006).
 

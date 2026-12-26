@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026.** Prochaine étape : lot 1 (comptes, rôles, permissions, audit), non commencé.
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : en préparation** (cadrage validé : DEC-011 à DEC-014 ; design proposé dans [`docs/DESIGN.md`](docs/DESIGN.md), en attente de validation — aucun code applicatif du lot 1 n'est encore écrit).
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Application web interne en français destinée à un établissement unique : hô
 | E6 | Documentation de socle | Fait |
 | E8 | Démonstration de fin de lot | Fait |
 
-Le tag Git `lot-0` prévu par DEC-007 n'a pas été créé : il reste à la main du propriétaire du projet.
+Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture `d013daf`.
 
 Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
@@ -29,7 +29,8 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 | Document | Contenu |
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-010) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-014) |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Design system proposé pour le lot 1 : palette jaune foncé + gris, composants, écrans (à valider) |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
 | [`docs/MODELE_DONNEES.md`](docs/MODELE_DONNEES.md) | Tables créées au lot 0, seeder, commandes |

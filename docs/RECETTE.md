@@ -51,4 +51,4 @@ Détail des tests automatisés :
 - Aucun test de navigateur automatisé (pas d'outil E2E choisi à ce jour) : la démonstration visuelle de la page <http://localhost:5173> reste à confirmer par le propriétaire du projet.
 - Aucune donnée métier, aucun paiement, aucune facture : la recette fonctionnelle par scénarios commence au lot 1 (§21 du cahier des charges).
 - La production (HTTPS, serveur, sauvegardes) n'est pas couverte : Q16, Q17 et Q18 restent ouvertes.
-- Le tag Git `lot-0` n'a pas été créé : il est laissé au propriétaire du projet (DEC-007).
+- Le tag Git `lot-0` a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf` (DEC-007).
