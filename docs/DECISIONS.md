@@ -101,3 +101,5 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 
 Elles restent listées au §24 du cahier des charges (Q01 à Q27) et ne doivent pas être tranchées par hypothèse. Les décisions ci-dessus ne les modifient pas, à l'exception des points explicitement corrigés par DEC-009 (§7.2 et §2.3).
 
+Question ouverte hors §24, apparue à l'étape E3 : **Tailwind CSS ou CSS natif pour le SPA ?** Le §14.2 propose Tailwind CSS, sans décision validée à ce jour. Pour ne pas installer une dépendance non validée, le socle (lot 0) utilise une feuille de style CSS natif (`frontend/src/styles/app.css`). Le choix reste à trancher par le propriétaire du projet avant la construction des écrans métier.
+

@@ -14,8 +14,8 @@ Application web interne en français destinée à un établissement unique : hô
 | E0 | Poste de travail : MySQL, PHP 8.3, SSH GitHub | Fait |
 | E1 | Dépôt Git : `.gitignore`, `.gitattributes`, README, premier commit | Fait |
 | E2 | Backend Laravel (`backend/`) | Fait |
-| E3 | Frontend React + Vite + TypeScript (`frontend/`) | À faire |
-| E4 | Liaison API ↔ SPA (tests de fumée) | À faire |
+| E3 | Frontend React + Vite + TypeScript (`frontend/`) | Fait |
+| E4 | Liaison API ↔ SPA (tests de fumée) | Fait |
 | E5 | Qualité et tests | À faire |
 | E6 | Documentation de socle | À faire |
 | E8 | Démonstration de fin de lot | À faire |
@@ -31,6 +31,9 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 | Authentification SPA | Laravel Sanctum (cookies de session) | DEC-005 |
 | Frontend | React + Vite + TypeScript | DEC-001 |
 | Accès local du SPA à l'API | Proxy Vite | DEC-005 |
+| Qualité JS | ESLint + Prettier | Cahier §14.2 |
+| Tests frontend | Vitest + React Testing Library | Cahier §14.2 |
+| Styles du SPA | CSS natif au lot 0 (Tailwind CSS proposé §14.2, non tranché) | À décider |
 | Organisation du dépôt | Monorepo `backend/` + `frontend/` + `docs/` | DEC-004 |
 
 ## Prérequis de développement (poste Windows)
@@ -45,7 +48,7 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 ```text
 mon-hotel/
 ├── backend/          # API Laravel 13 (PHP 8.3, MySQL, Sanctum) — lot 0, étape E2
-├── frontend/         # Application React + Vite + TypeScript (étape E3)
+├── frontend/         # Application React 19 + Vite 8 + TypeScript — lot 0, étapes E3 et E4
 └── docs/             # Cahier des charges, décisions, puis documentation technique
 ```
 
@@ -72,7 +75,34 @@ Set-Location C:\laragon\www\mon-hotel\backend
 
 Outils installés : Laravel 13.11, Laravel Sanctum 4.5, PHPUnit 12.5, Laravel Pint, Larastan 3.16.
 
-Le démarrage du frontend React sera documenté à l'étape E3, et la procédure d'installation complète dans `docs/DEPLOIEMENT.md` à l'étape E6.
+La procédure d'installation complète du poste sera documentée dans `docs/DEPLOIEMENT.md` à l'étape E6.
+
+## Frontend — démarrage local (lot 0, étapes E3 et E4)
+
+Le frontend est une SPA React 19 + Vite 8 + TypeScript (`frontend/`). Au lot 0, elle n'affiche qu'un écran « État du système », qui vérifie la liaison avec l'API via `GET /api/health` : aucun écran métier n'existe encore.
+
+**Prérequis** : Node.js 26 (`.nvmrc` et champ `engines` du `package.json` — DEC-003) et le backend démarré sur `http://localhost:8000`.
+
+```powershell
+Set-Location C:\laragon\www\mon-hotel\frontend
+
+npm install            # dépendances (verrouillées dans package-lock.json)
+npm run dev            # serveur de développement : http://localhost:5173
+npm run test           # Vitest + React Testing Library
+npm run lint           # ESLint
+npm run format:check   # Prettier (npm run format pour corriger)
+npm run build          # vérification TypeScript + build de production (dist/)
+```
+
+- **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000).
+- Le SPA n'appelle jamais l'API en direct : le proxy Vite relaie `/api` et `/sanctum` vers `http://localhost:8000`, ce qui garde le cookie de session Sanctum sur une seule origine (décision DEC-005). La cible du proxy se change avec la variable d'environnement `VITE_API_PROXY_TARGET`.
+- Si le backend n'est pas démarré, l'écran affiche l'état « erreur » en français et un bouton « Réessayer » (cahier des charges §4.2).
+- Tous les appels HTTP passent par `src/services/api/` (`fetch` avec `credentials: 'include'`) ; le détail technique d'une erreur serveur n'est jamais affiché (§13.1).
+- Arborescence alignée sur le §14.4 : `src/app/` (routeur, configuration), `src/components/` (gabarit et composants d'interface), `src/features/` (écrans par fonctionnalité), `src/services/api/`, `src/hooks/`, `src/utils/`, `src/styles/`.
+- Les styles sont en CSS natif : Tailwind CSS est proposé au §14.2 du cahier des charges mais aucune décision ne l'a encore validé (voir `docs/DECISIONS.md`).
+- Tests de fumée de la liaison : `frontend/src/**/*.test.ts(x)` (fetch simulé) et `backend/tests/Feature/SpaLinkTest.php` (CORS avec credentials, préflight, route CSRF de Sanctum).
+
+Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, ESLint 10, Prettier 3.10, Vitest 5.1, React Testing Library 16.3, jsdom 31.
 
 ## Règles de travail
 

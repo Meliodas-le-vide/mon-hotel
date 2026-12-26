@@ -1,0 +1,253 @@
+/*
+ * Feuille de style du socle (lot 0, étapes E3 et E4).
+ * Le cahier des charges §14.2 propose Tailwind CSS ; ce choix n'est pas encore
+ * tranché dans docs/DECISIONS.md, la feuille de style reste donc en CSS natif.
+ * Interface en français, lisible sur ordinateur et sur tablette (§13.3).
+ */
+
+:root {
+  --couleur-fond: #f5f6f8;
+  --couleur-surface: #ffffff;
+  --couleur-texte: #1b2430;
+  --couleur-texte-attenue: #4c5664;
+  --couleur-bordure: #d5dae1;
+  --couleur-primaire: #1f4f8a;
+  --couleur-primaire-fonce: #163a67;
+  --couleur-succes: #1d6b3f;
+  --couleur-succes-fond: #e6f4ec;
+  --couleur-erreur: #a12622;
+  --couleur-erreur-fond: #fbeaea;
+  --rayon: 8px;
+  --espace: 1rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--couleur-fond);
+  color: var(--couleur-texte);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace);
+  padding: var(--espace) calc(var(--espace) * 2);
+  background-color: var(--couleur-primaire);
+  color: #ffffff;
+}
+
+.app__brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.app__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.app__tagline {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #dbe6f5;
+}
+
+.app__nav {
+  display: flex;
+  gap: calc(var(--espace) / 2);
+}
+
+.app__link {
+  display: inline-block;
+  padding: 0.6rem 0.9rem;
+  min-height: 44px;
+  border-radius: var(--rayon);
+  color: #ffffff;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.app__link:hover {
+  border-color: #ffffff;
+}
+
+.app__link--active {
+  background-color: var(--couleur-primaire-fonce);
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+.app__main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(var(--espace) * 2) var(--espace);
+}
+
+.app__footer {
+  padding: var(--espace) calc(var(--espace) * 2);
+  font-size: 0.85rem;
+  color: var(--couleur-texte-attenue);
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+.app__footer p {
+  margin: 0;
+}
+
+.page__header {
+  margin-bottom: calc(var(--espace) * 1.5);
+}
+
+.page h1 {
+  margin: 0 0 calc(var(--espace) / 2);
+  font-size: 1.6rem;
+}
+
+.page__intro {
+  margin: 0;
+  color: var(--couleur-texte-attenue);
+}
+
+.card {
+  padding: calc(var(--espace) * 1.5);
+  background-color: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+}
+
+.message {
+  margin: 0;
+  padding: var(--espace);
+  background-color: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+}
+
+.message--error {
+  border-color: var(--couleur-erreur);
+  background-color: var(--couleur-erreur-fond);
+  color: var(--couleur-erreur);
+}
+
+.message p {
+  margin: 0 0 var(--espace);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--couleur-bordure);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.badge--success {
+  color: var(--couleur-succes);
+  border-color: var(--couleur-succes);
+  background-color: var(--couleur-succes-fond);
+}
+
+.badge--error {
+  color: var(--couleur-erreur);
+  border-color: var(--couleur-erreur);
+  background-color: var(--couleur-erreur-fond);
+}
+
+.details {
+  margin: 0 0 var(--espace);
+  display: grid;
+  gap: calc(var(--espace) / 2);
+}
+
+.details__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: var(--espace);
+  padding-bottom: calc(var(--espace) / 2);
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.details dt {
+  color: var(--couleur-texte-attenue);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  min-height: 44px;
+  border: 1px solid var(--couleur-primaire);
+  border-radius: var(--rayon);
+  background-color: var(--couleur-primaire);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--couleur-primaire-fonce);
+}
+
+.message--error .button {
+  background-color: var(--couleur-erreur);
+  border-color: var(--couleur-erreur);
+}
+
+.app a:focus-visible,
+.app button:focus-visible {
+  outline: 3px solid #f0a30a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .app__header {
+    padding: var(--espace);
+  }
+
+  .app__main {
+    padding: var(--espace);
+  }
+
+  .details__row {
+    grid-template-columns: 1fr;
+    gap: calc(var(--espace) / 4);
+  }
+}
