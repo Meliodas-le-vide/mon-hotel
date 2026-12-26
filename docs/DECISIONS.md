@@ -17,6 +17,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-007 | Organisation Git | `main`, un commit par étape, branche par lot, tag `lot-0` | Propriétaire du projet | 26/12/2026 |
 | DEC-008 | Périmètre du lot 0 | Socle technique + Sanctum/CORS configurés, sans route de login ni table métier | Propriétaire du projet | 26/12/2026 |
 | DEC-009 | Bar : aucune imputation sur chambre | Interdiction absolue pour tous les profils (RG018) — cahier des charges corrigé | Propriétaire du projet | 26/12/2026 |
+| DEC-010 | Styles du SPA | Tailwind CSS 4 (plugin Vite officiel) | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -95,11 +96,20 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §1.3 (point 17), §2.3, §3.6, §7.2, §7.4, §9.2, RG018, RG024, §23.3.
 
+## DEC-010 — Styles du SPA : Tailwind CSS
+
+- **Question :** Quelle solution de style retenir pour le SPA React : Tailwind CSS (proposé au §1.2 et au §14.2 du cahier des charges) ou CSS natif ?
+- **Options étudiées :** CSS natif (feuille de style unique, aucune dépendance de style) ; Tailwind CSS 4 avec le plugin Vite officiel `@tailwindcss/vite`.
+- **Décision retenue :** **Tailwind CSS 4**, installé en dépendance de développement (`tailwindcss` 4.3.5 et `@tailwindcss/vite` 4.3.5, compatibles Vite 8), avec tri des classes au formatage (`prettier-plugin-tailwindcss`). La feuille `frontend/src/styles/app.css` importe Tailwind, déclare les jetons de thème (`@theme` : couleurs, police) et les règles de base (focus visible, fond, texte). Les composants du socle (gabarit, page « État du système », page 404, badge d'état) ont été migrés vers les classes utilitaires ; l'ancienne feuille CSS native est supprimée.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §1.2, §13.3 (lisibilité, contraste, cibles tactiles), §14.2, §23.1.
+- **Remarque :** Tailwind reste un outil de présentation ; les règles métier, calculs et contrôles d'accès restent côté backend (§1.2, §14.1). La question ouverte notée à l'étape E3 est donc close.
+
 ---
 
 ## Questions encore ouvertes
 
 Elles restent listées au §24 du cahier des charges (Q01 à Q27) et ne doivent pas être tranchées par hypothèse. Les décisions ci-dessus ne les modifient pas, à l'exception des points explicitement corrigés par DEC-009 (§7.2 et §2.3).
 
-Question ouverte hors §24, apparue à l'étape E3 : **Tailwind CSS ou CSS natif pour le SPA ?** Le §14.2 propose Tailwind CSS, sans décision validée à ce jour. Pour ne pas installer une dépendance non validée, le socle (lot 0) utilise une feuille de style CSS natif (`frontend/src/styles/app.css`). Le choix reste à trancher par le propriétaire du projet avant la construction des écrans métier.
+Question ouverte hors §24, apparue à l'étape E3 et **close à l'étape E5** : le choix des styles du SPA (Tailwind CSS ou CSS natif) est tranché par la décision **DEC-010** en faveur de Tailwind CSS 4, installé et utilisé par le socle.
 

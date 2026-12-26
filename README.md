@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle (en cours).**
+**Lot 0 — initialisation du socle : terminé le 26/12/2026.** Prochaine étape : lot 1 (comptes, rôles, permissions, audit), non commencé.
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -16,11 +16,26 @@ Application web interne en français destinée à un établissement unique : hô
 | E2 | Backend Laravel (`backend/`) | Fait |
 | E3 | Frontend React + Vite + TypeScript (`frontend/`) | Fait |
 | E4 | Liaison API ↔ SPA (tests de fumée) | Fait |
-| E5 | Qualité et tests | À faire |
-| E6 | Documentation de socle | À faire |
-| E8 | Démonstration de fin de lot | À faire |
+| E5 | Qualité et tests | Fait |
+| E6 | Documentation de socle | Fait |
+| E8 | Démonstration de fin de lot | Fait |
+
+Le tag Git `lot-0` prévu par DEC-007 n'a pas été créé : il reste à la main du propriétaire du projet.
 
 Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-010) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
+| [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
+| [`docs/MODELE_DONNEES.md`](docs/MODELE_DONNEES.md) | Tables créées au lot 0, seeder, commandes |
+| [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md) | Installation complète du poste et dépannage |
+| [`docs/RECETTE.md`](docs/RECETTE.md) | Scénarios de recette et démonstration du lot 0 |
+| [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md) | Avancement par lot, résultats, questions ouvertes |
 
 ## Architecture cible
 
@@ -31,9 +46,9 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 | Authentification SPA | Laravel Sanctum (cookies de session) | DEC-005 |
 | Frontend | React + Vite + TypeScript | DEC-001 |
 | Accès local du SPA à l'API | Proxy Vite | DEC-005 |
-| Qualité JS | ESLint + Prettier | Cahier §14.2 |
+| Styles du SPA | Tailwind CSS 4 (plugin Vite officiel) | DEC-010 |
+| Qualité JS | ESLint + Prettier (+ tri des classes Tailwind) | Cahier §14.2 |
 | Tests frontend | Vitest + React Testing Library | Cahier §14.2 |
-| Styles du SPA | CSS natif au lot 0 (Tailwind CSS proposé §14.2, non tranché) | À décider |
 | Organisation du dépôt | Monorepo `backend/` + `frontend/` + `docs/` | DEC-004 |
 
 ## Prérequis de développement (poste Windows)
@@ -47,9 +62,11 @@ Aucune fonctionnalité métier n'est encore développée : les lots 1 à 11 suiv
 
 ```text
 mon-hotel/
-├── backend/          # API Laravel 13 (PHP 8.3, MySQL, Sanctum) — lot 0, étape E2
-├── frontend/         # Application React 19 + Vite 8 + TypeScript — lot 0, étapes E3 et E4
-└── docs/             # Cahier des charges, décisions, puis documentation technique
+├── .vscode/          # Extensions VS Code recommandées
+├── backend/          # API Laravel 13.49 (PHP 8.3, MySQL, Sanctum) — lot 0, étape E2
+├── frontend/         # Application React 19 + Vite 8 + TypeScript + Tailwind CSS 4 — lot 0, E3 à E5
+├── docs/             # Cahier des charges, décisions et documentation technique
+└── _references/      # Modèles et documentation externes locaux — ignoré par Git (non versionné)
 ```
 
 ## Backend — démarrage local (lot 0, étape E2)
@@ -73,13 +90,13 @@ Set-Location C:\laragon\www\mon-hotel\backend
 & $php $composer analyse           # Larastan / PHPStan niveau 5
 ```
 
-Outils installés : Laravel 13.11, Laravel Sanctum 4.5, PHPUnit 12.5, Laravel Pint, Larastan 3.16.
+Outils installés : Laravel 13.49.0, Laravel Sanctum 4.5, PHPUnit 12.5, Laravel Pint, Larastan 3.16, Composer 2.10.3.
 
-La procédure d'installation complète du poste sera documentée dans `docs/DEPLOIEMENT.md` à l'étape E6.
+La procédure d'installation complète du poste (MySQL, `.env`, dépannage) est décrite dans [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
 
-## Frontend — démarrage local (lot 0, étapes E3 et E4)
+## Frontend — démarrage local (lot 0, étapes E3 à E5)
 
-Le frontend est une SPA React 19 + Vite 8 + TypeScript (`frontend/`). Au lot 0, elle n'affiche qu'un écran « État du système », qui vérifie la liaison avec l'API via `GET /api/health` : aucun écran métier n'existe encore.
+Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Au lot 0, elle n'affiche qu'un écran « État du système », qui vérifie la liaison avec l'API via `GET /api/health` : aucun écran métier n'existe encore.
 
 **Prérequis** : Node.js 26 (`.nvmrc` et champ `engines` du `package.json` — DEC-003) et le backend démarré sur `http://localhost:8000`.
 
@@ -92,6 +109,7 @@ npm run test           # Vitest + React Testing Library
 npm run lint           # ESLint
 npm run format:check   # Prettier (npm run format pour corriger)
 npm run build          # vérification TypeScript + build de production (dist/)
+npm run check          # tout : format, lint, tests et build
 ```
 
 - **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000).
@@ -99,10 +117,21 @@ npm run build          # vérification TypeScript + build de production (dist/)
 - Si le backend n'est pas démarré, l'écran affiche l'état « erreur » en français et un bouton « Réessayer » (cahier des charges §4.2).
 - Tous les appels HTTP passent par `src/services/api/` (`fetch` avec `credentials: 'include'`) ; le détail technique d'une erreur serveur n'est jamais affiché (§13.1).
 - Arborescence alignée sur le §14.4 : `src/app/` (routeur, configuration), `src/components/` (gabarit et composants d'interface), `src/features/` (écrans par fonctionnalité), `src/services/api/`, `src/hooks/`, `src/utils/`, `src/styles/`.
-- Les styles sont en CSS natif : Tailwind CSS est proposé au §14.2 du cahier des charges mais aucune décision ne l'a encore validé (voir `docs/DECISIONS.md`).
+- Styles : **Tailwind CSS 4** (décision DEC-010), plugin Vite officiel `@tailwindcss/vite` et tri des classes par Prettier. Les jetons de thème (couleurs, police) sont dans `src/styles/app.css` (`@theme`).
 - Tests de fumée de la liaison : `frontend/src/**/*.test.ts(x)` (fetch simulé) et `backend/tests/Feature/SpaLinkTest.php` (CORS avec credentials, préflight, route CSRF de Sanctum).
 
-Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, ESLint 10, Prettier 3.10, Vitest 5.1, React Testing Library 16.3, jsdom 31.
+Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, Tailwind CSS 4.3, ESLint 10, Prettier 3.10, Vitest 5.1, React Testing Library 16.3, jsdom 31.
+
+## Qualité et tests
+
+| Périmètre | Commande | Résultat au lot 0 |
+| --- | --- | --- |
+| Tests backend | `& $php artisan test` | 7 tests, 26 assertions |
+| Style backend | `& $php $composer lint` | Pint conforme |
+| Analyse backend | `& $php $composer analyse` | PHPStan niveau 5 : 0 erreur |
+| Frontend (tout) | `npm run check` | Prettier, ESLint, 16 tests, build : OK |
+
+Le détail des scénarios et les résultats observés sont dans [`docs/RECETTE.md`](docs/RECETTE.md) ; l'état d'avancement est suivi dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 
 ## Règles de travail
 

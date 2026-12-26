@@ -64,3 +64,6 @@ Desktop.ini
 !.vscode/extensions.json
 *.swp
 *~
+
+# Références externes (templates, docs, skills)
+/_references/

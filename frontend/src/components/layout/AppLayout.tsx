@@ -10,28 +10,35 @@ import { APP_NAME } from '../../app/config'
  */
 export function AppLayout() {
   return (
-    <div className="app">
-      <header className="app__header">
-        <div className="app__brand">
-          <p className="app__name">{APP_NAME}</p>
-          <p className="app__tagline">Gestion de l&apos;hôtel, du restaurant et du bar</p>
+    <div className="flex min-h-screen flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-4 bg-primaire px-4 py-4 text-white sm:px-8">
+        <div className="flex flex-col">
+          <p className="text-xl font-bold">{APP_NAME}</p>
+          <p className="text-sm text-sky-100">Gestion de l&apos;hôtel, du restaurant et du bar</p>
         </div>
-        <nav className="app__nav" aria-label="Navigation principale">
+        <nav className="flex gap-2" aria-label="Navigation principale">
           <NavLink
             to="/"
             end
-            className={({ isActive }) => (isActive ? 'app__link app__link--active' : 'app__link')}
+            className={({ isActive }) =>
+              [
+                'inline-flex min-h-11 items-center rounded-lg border px-4 py-2 text-white no-underline',
+                isActive
+                  ? 'border-white bg-primaire-fonce font-semibold'
+                  : 'border-transparent hover:border-white',
+              ].join(' ')
+            }
           >
             État du système
           </NavLink>
         </nav>
       </header>
 
-      <main className="app__main">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
         <Outlet />
       </main>
 
-      <footer className="app__footer">
+      <footer className="border-t border-bordure px-4 py-4 text-sm text-texte-attenue sm:px-8">
         <p>Lot 0 — socle technique. Application interne, interface en français.</p>
       </footer>
     </div>
