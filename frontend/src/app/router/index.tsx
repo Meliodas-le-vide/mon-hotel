@@ -8,6 +8,7 @@ import { LoginPage } from '../../features/auth/LoginPage'
 import { RequireAdmin, RequireAuth, RequirePermission } from '../../features/auth/guards'
 import { HomePage } from '../../features/dashboard/HomePage'
 import { RolesPage } from '../../features/roles/RolesPage'
+import { RoomsPage } from '../../features/rooms/RoomsPage'
 import { HealthPage } from '../../features/system/HealthPage'
 import { NotFoundPage } from '../../features/system/NotFoundPage'
 import { UsersPage } from '../../features/users/UsersPage'
@@ -42,6 +43,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="roles.manage">
             <RolesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'chambres',
+        element: (
+          <RequirePermission permission="rooms.view">
+            <RoomsPage />
           </RequirePermission>
         ),
       },

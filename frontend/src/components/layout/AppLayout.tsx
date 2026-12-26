@@ -10,6 +10,7 @@ import { IconButton } from '../ui/IconButton'
 
 const PAGE_TITLES: Record<string, string> = {
   '/app': 'Accueil',
+  '/app/chambres': 'Chambres',
   '/app/utilisateurs': 'Utilisateurs',
   '/app/roles': 'Rôles & permissions',
   '/app/audit': "Journal d'audit",

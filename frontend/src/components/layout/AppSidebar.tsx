@@ -27,6 +27,12 @@ export function AppSidebar({ collapsed, mobileOpen, onCollapse, onCloseMobile }:
   const { can, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
 
+  const hotelItems: NavItem[] = []
+
+  if (can('rooms.view')) {
+    hotelItems.push({ to: '/app/chambres', label: 'Chambres', icon: 'layout-grid' })
+  }
+
   const adminItems: NavItem[] = []
 
   if (can('users.manage')) {
@@ -44,6 +50,7 @@ export function AppSidebar({ collapsed, mobileOpen, onCollapse, onCloseMobile }:
 
   const sections: { title: string; items: NavItem[] }[] = [
     { title: 'Pilotage', items: [{ to: '/app', label: 'Accueil', icon: 'home', end: true }] },
+    ...(hotelItems.length > 0 ? [{ title: 'Hôtel', items: hotelItems }] : []),
     ...(adminItems.length > 0 ? [{ title: 'Administration', items: adminItems }] : []),
   ]
 

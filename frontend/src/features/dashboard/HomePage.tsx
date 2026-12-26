@@ -14,6 +14,15 @@ export function HomePage() {
   const { state, reload } = useApiHealth()
 
   const shortcuts = [
+    ...(can('rooms.view')
+      ? [
+          {
+            to: '/app/chambres',
+            label: 'Chambres',
+            description: "Consulter l'état des chambres et le modifier.",
+          },
+        ]
+      : []),
     ...(can('users.manage')
       ? [
           {

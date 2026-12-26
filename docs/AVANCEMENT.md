@@ -17,7 +17,7 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 
 Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
-## Résultats des vérifications au 26/12/2026 (lot 1 terminé)
+## Résultats des vérifications au 26/12/2026 (lot 2 terminé)
 
 | Vérification | Résultat |
 | --- | --- |
@@ -26,12 +26,13 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | Analyse backend (PHPStan niveau 5) | 0 erreur |
 | Format frontend (Prettier) | conforme |
 | Lint frontend (ESLint 10) | 0 erreur |
-| Tests frontend (Vitest + RTL) | **35 tests réussis (11 fichiers)** |
-| Build frontend (`tsc -b` + `vite build`) | OK, 142 modules (police Outfit locale incluse) |
+| Tests frontend (Vitest + RTL) | **42 tests réussis (12 fichiers)** (35 lot 1 + 7 lot 2) |
+| Build frontend (`tsc -b` + `vite build`) | OK, 149 modules (police Outfit locale incluse) |
 | Démonstration de fin de lot 0 | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
 | Démonstration backend lot 1 | 10 scénarios conformes (L1-01 à L1-10), voir [`RECETTE.md`](RECETTE.md) §5 |
 | Démonstration backend lot 2 | 8 scénarios conformes (L2-01 à L2-08), voir [`RECETTE.md`](RECETTE.md) §7 |
 | Démonstration frontend lot 1 | 8 scénarios d'intégration conformes (L1-15 à L1-22), voir [`RECETTE.md`](RECETTE.md) §6 |
+| Démonstration frontend lot 2 | 8 scénarios conformes (L2-09 à L2-16), voir [`RECETTE.md`](RECETTE.md) §7 |
 
 ## Décisions prises
 
@@ -53,6 +54,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-014 | Frontend du lot 1 : routes `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde | 26/12/2026 |
 | DEC-015 | Chambres réelles du lot 2 : noms uniques (2 catégories de 10), 4 états, tarifs §5.3 — Q01 close | 26/12/2026 |
 | DEC-016 | Droits sur les chambres (`rooms.manage`, `rooms.status`) et règle de l'état « Occupée » | 26/12/2026 |
+| DEC-017 | Écran des chambres : ergonomie mobile et parcours réception (deux clics, renommage masqué sans `rooms.manage`) | 26/12/2026 |
 
 ## Questions ouvertes
 
@@ -83,11 +85,12 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
   - tests : 35 tests Vitest/RTL (11 fichiers) dont tests d'intégration des 7 écrans et des gardes ; Prettier, ESLint et build au vert.
 - Prérequis restants : Q15 pour les comptes réels (les comptes de démonstration sont fictifs et locaux, voir DEC-012).
 
-## Lot 2 — Chambres, états, paramètres : **en cours — backend terminé, frontend à venir**
+## Lot 2 — Chambres, états, paramètres : **terminé le 26/12/2026 (backend et frontend)**
 
-- Périmètre (§20) : chambres, états, paramètres. Condition de fin : « Les 20 chambres sont consultables ».
+- Périmètre (§20) : chambres, états, paramètres. Condition de fin : « Les 20 chambres sont consultables » — atteinte.
 - **Données réelles (DEC-015)** : noms uniques (2 catégories de 10 : « En bas » / « En haut »), 4 états (Libre, Occupée, À nettoyer, En maintenance), tarifs du §5.3 par catégorie. **Q01 est close.**
 - **Droits et règles d'état (DEC-016)** : `rooms.view` (admin, gérant, réception) ; `rooms.manage` (admin, gérant) ; `rooms.status` (admin, gérant, réception) ; l'état « Occupée » n'est jamais choisi à la main et une chambre occupée ne change pas d'état manuellement (422).
+- **Ergonomie de l'écran (DEC-017)** : tuiles tactiles en 2 à 5 colonnes selon l'écran ; réception : changement d'état en deux clics (tuile puis bouton d'état), appliqué immédiatement sans confirmation supplémentaire ; renommage masqué sans `rooms.manage` ; « Occupée » jamais proposé, options désactivées pour une chambre occupée avec explication.
 - **Backend : terminé** le 26/12/2026 :
   - migration `room_categories`, `rooms` (`name` unique, `floor_or_area`, `operational_status`, `is_active`, `description`), `room_rates` ;
   - énumération `RoomOperationalStatus` (4 états, libellés français), modèles `RoomCategory`, `Room`, `RoomRate` ;
@@ -95,7 +98,11 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
   - API : `GET /api/rooms`, `GET /api/room-categories` (`rooms.view`), `PATCH /api/rooms/{room}` (`rooms.manage`), `POST /api/rooms/{room}/status` (`rooms.status`) ; audit `room.updated` et `room.status_updated` ;
   - garde-fous : unicité du nom (422 en français), état « Occupée » non manuel (422), chambre occupée non modifiable manuellement (422), même état = sans effet ni audit ;
   - tests : 17 nouveaux tests (69 au total, 498 assertions), Pint et PHPStan au vert, démonstration L2-01 à L2-08 conforme ([`RECETTE.md`](RECETTE.md) §7).
-- **Frontend : à faire** (étape suivante) : écran `/app/chambres` (plan des chambres, compteurs, tuiles avec noms, légende, fenêtre de détail avec changement d'état et renommage si autorisé), grille des tarifs par catégorie, entrée de navigation « Hôtel → Chambres » (si `rooms.view`), options d'état désactivées pour une chambre occupée (DEC-016), tests Vitest/RTL.
+- **Frontend : terminé** le 26/12/2026 :
+  - service `src/services/api/rooms.ts` (`listRooms`, `listRoomCategories`, `updateRoom`, `changeRoomStatus`) et formateur `src/utils/currency.ts` (`formatFcfa`) ;
+  - écran `/app/chambres` (`src/features/rooms/`) : synthèse par état (compteurs + légende), sections « En bas » et « En haut » avec tarif de nuit, tuiles `RoomStatusTile` (nom, icône et libellé d'état), fenêtre de détail `RoomDetailModal` (état en un clic, renommage réservé à `rooms.manage`, règles DEC-016), fenêtre `RoomRatesModal` (grille §5.3) ;
+  - navigation « Hôtel → Chambres » (si `rooms.view`), titre d'en-tête, raccourci sur l'accueil, libellés français des actions d'audit `room.updated` et `room.status_updated` ;
+  - tests : 7 nouveaux tests Vitest/RTL (42 au total, 12 fichiers), Prettier, ESLint et build (149 modules) au vert, démonstration L2-09 à L2-16 conforme ([`RECETTE.md`](RECETTE.md) §7).
 - **Hors périmètre du lot 2** : réservations (lot 3), moteur tarifaire et bascule automatique (lot 4), disponibilité calculée à partir des séjours (lots 3–4), plages horaires « Repos »/« Nuit » (Q02, Q03 toujours ouvertes).
 
 ## Tag `lot-0` (créé)

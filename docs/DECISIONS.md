@@ -24,6 +24,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-014 | Routes, écrans et dépendances du frontend (lot 1) | `/connexion` + `/app/...`, 7 écrans, aucune bibliothèque lourde de la référence | Propriétaire du projet | 26/12/2026 |
 | DEC-015 | Chambres réelles du lot 2 (Q01) | Noms réels uniques répartis en 2 catégories de 10, 4 états, tarifs du §5.3 | Propriétaire du projet | 26/12/2026 |
 | DEC-016 | Droits sur les chambres et règle de l'état « Occupée » | `rooms.manage` (admin, gérant), `rooms.status` (admin, gérant, réception) ; « Occupée » non manuel | Propriétaire du projet | 26/12/2026 |
+| DEC-017 | Écran des chambres : ergonomie mobile et parcours réception | Tuiles tactiles, état changé en deux clics sans confirmation supplémentaire, renommage masqué sans `rooms.manage` | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -197,6 +198,20 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
   - Les deux nouvelles permissions sont ajoutées au catalogue (module « Chambres », 19 permissions au total) et attribuées par le seeder selon les règles ci-dessus ; l'administrateur les reçoit avec l'ensemble du catalogue.
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §2.3, §5.1, §5.2, §18, §24 (Q01) ; complète DEC-015 et DEC-012.
+
+## DEC-017 — Écran des chambres : ergonomie mobile et parcours réception (lot 2)
+
+- **Question :** comment décliner le plan des chambres (DESIGN.md §6.1) pour qu'il reste simple à utiliser sur téléphone et tablette, et que la réception change l'état d'une chambre en **deux clics maximum** sans pouvoir la renommer ?
+- **Décision retenue :**
+  - **Grille adaptée au tactile** : 2 colonnes sur téléphone, 3 sur petite tablette, 4 sur tablette, 5 sur ordinateur (`grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5`). Chaque tuile (bouton d'au moins 84 px de haut) montre le **nom** de la chambre, une icône et le **libellé texte** de l'état — jamais la couleur seule ; nom accessible « Nom — État ».
+  - **Parcours réception en deux clics** : clic sur la tuile (1), puis clic sur le bouton de l'état voulu dans la fenêtre (2). Le changement est appliqué **immédiatement**, sans fenêtre de confirmation supplémentaire : l'opération est réversible et auditée (`room.status_updated`, §18). Cette règle remplace, pour les états de chambre, la mention « confirmation pour les états sensibles » de DESIGN.md §6.1.
+  - **Renommage réservé à `rooms.manage`** (DEC-016) : le champ et le bouton de renommage ne sont **pas affichés** pour la réception ; le backend refuse de toute façon `PATCH /api/rooms/{room}` (403).
+  - **Rappel DEC-016 dans l'interface** : l'état « Occupée » n'est jamais proposé ; pour une chambre occupée, les trois états manuels sont désactivés avec l'explication « Chambre occupée : l'état sera mis à jour automatiquement au check-out (lot 4). ».
+  - **Grille tarifaire du §5.3** consultable depuis l'écran avec le bouton « Tarifs par catégorie » (fenêtre `ModalBase`).
+  - **Navigation** : nouvelle section « Hôtel » → « Chambres », visible avec `rooms.view` ; route `/app/chambres` protégée par `RequirePermission` ; aucune entrée morte (DEC-014).
+  - **Retours utilisateur** : compteurs par état et légende en tête d'écran, chargement par `Skeleton`, erreur en français avec « Réessayer », succès par toast, accents et apostrophes des noms réels respectés.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §4.1, §4.2, §5.1, §13.3, §14.4 ; complète DEC-014, DEC-015 et DEC-016.
 
 ---
 

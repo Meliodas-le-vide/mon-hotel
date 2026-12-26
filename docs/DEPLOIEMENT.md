@@ -123,8 +123,8 @@ Variables de `frontend/.env.example` (facultatives, les valeurs par défaut suff
 | `& $php artisan test` (backend) | 69 tests réussis, 498 assertions |
 | `& $php $composer lint` (backend) | Pint : aucun écart de style |
 | `& $php $composer analyse` (backend) | PHPStan niveau 5 : 0 erreur |
-| `npm run check` (frontend) | Prettier, ESLint, 35 tests Vitest, build : tout passe (inchangé par le backend du lot 2) |
-| <http://localhost:5173> | Écran **Connexion** puis espace interne du lot 1 (7 écrans) |
+| `npm run check` (frontend) | Prettier, ESLint, 42 tests Vitest, build (149 modules) : tout passe |
+| <http://localhost:5173> | Écran **Connexion** puis espace interne (8 écrans, dont **Chambres** `/app/chambres` au lot 2) |
 | `& $php artisan db:seed` puis `tinker` | 6 rôles, 19 permissions, 2 catégories, 12 tarifs, 20 chambres, comptes de démo selon `.env` |
 
 Les résultats détaillés et la démonstration de fin de lot sont consignés dans [`RECETTE.md`](RECETTE.md) et [`AVANCEMENT.md`](AVANCEMENT.md).

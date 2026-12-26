@@ -38,6 +38,8 @@ export const ACTION_LABELS: Record<string, string> = {
   'user.password_reset': 'Mot de passe réinitialisé',
   'user.password_changed': 'Mot de passe changé',
   'role.permissions_updated': "Permissions d'un rôle modifiées",
+  'room.updated': 'Chambre modifiée',
+  'room.status_updated': "État d'une chambre modifié",
 }
 
 export async function listAuditLogs(filters: AuditFilters = {}): Promise<Paginated<AuditEntry>> {

@@ -136,9 +136,9 @@ Tests frontend (35) :
 3. Parcourir les écrans : Accueil, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système ; vérifier que la barre latérale n'affiche que les écrans autorisés selon le rôle.
 4. Se reconnecter avec un autre rôle (gérant, serveur…) pour vérifier les restrictions d'accès et la présence de `/app/systeme` réservé à l'administrateur.
 
-## 7. Recette du lot 2 — backend (26/12/2026)
+## 7. Recette du lot 2 — backend et frontend (26/12/2026)
 
-Périmètre vérifié : catégories et grille tarifaire (§5.3), 20 chambres réelles (DEC-015), droits et règles de l'état « Occupée » (DEC-016), audit. **Le frontend du lot 2 (écran `/app/chambres`) n'est pas encore livré.**
+Périmètre vérifié : catégories et grille tarifaire (§5.3), 20 chambres réelles (DEC-015), droits et règles de l'état « Occupée » (DEC-016), audit, puis écran `/app/chambres` et parcours réception en deux clics (DEC-017).
 
 | Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
 | --- | --- | --- | --- | --- | --- |
@@ -157,4 +157,21 @@ Détail des 17 nouveaux tests backend :
 - **Modification et états (10)** : renommage par le gérant avec audit et accents conservés ; refus d'un nom déjà utilisé (422) ; changement de catégorie et d'activation avec audit ; réception refusée sur `PATCH` (403) mais autorisée sur l'état (audit) ; serveur refusé sur l'état (403) ; « Occupée » non choisissable (422, sans audit) ; chambre occupée bloquée pour tout changement manuel (422, sans audit) ; état inconnu refusé (422) et même état sans effet ; gérant et administrateur autorisés sur l'état.
 
 Limite connue : la démonstration visuelle de l'écran des chambres sera faite avec le frontend du lot 2.
+
+### 7.1 Frontend du lot 2 — écran `/app/chambres` (DEC-017)
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L2-09 | Plan des chambres | Ouvrir `/app/chambres` avec un compte réception | 2 sections « En bas » et « En haut », 20 tuiles avec noms exacts, compteurs par état, lien « Hôtel → Chambres » | 20 tuiles (« Ouélé — Occupée », « M'Bahiakro — Libre », « Grand Alépé — Libre »…), compteurs 17 / 1 / 1 / 1, navigation « Hôtel » présente (test) | Conforme (test) |
+| L2-10 | Réception : état en deux clics | Clic sur la tuile « Daloa — Libre » puis bouton « À nettoyer » | `POST /api/rooms/3/status { status: "a_nettoyer" }`, tuile et compteurs à jour, toast, aucun champ de renommage | 2 clics, requête conforme, tuile « Daloa — À nettoyer », compteurs 16 / 2, toast « État de la chambre « Daloa » : À nettoyer. », pas de champ « Nouveau nom » (test) | Conforme (test) |
+| L2-11 | Gérant : renommage | Fenêtre d'une chambre → « Nouveau nom » = « Ouélé » puis « Daloa Élégant » | 422 affiché en français, puis `PATCH` réussi, tuile renommée, toast | « La valeur du champ nom est déjà utilisée. » puis tuile « Daloa Élégant — Libre », corps `{ name: "Daloa Élégant" }`, toast « Chambre renommée : « Daloa Élégant ». » (test) | Conforme (test) |
+| L2-12 | Chambre occupée (DEC-016) | Fenêtre de « Ouélé — Occupée » | Aucun bouton « Occupée », 3 états manuels désactivés, explication affichée | Message « Chambre occupée : l'état sera mis à jour automatiquement au check-out (lot 4). », boutons Libre / À nettoyer / En maintenance désactivés (test) | Conforme (test) |
+| L2-13 | Grille tarifaire | Bouton « Tarifs par catégorie » | Fenêtre avec les 2 catégories et les 6 formules du §5.3 chacune | « En bas » (3 000 à 15 000 FCFA) et « En haut » (5 000 à 20 000 FCFA), 2 × « Séjour 24h », « Repos » 10 000 / 15 000 FCFA (test) | Conforme (test) |
+| L2-14 | Accès sans `rooms.view` | Ouvrir `/app/chambres` avec un compte serveur | « Accès refusé », aucun lien « Chambres », aucune section « Hôtel » | « Accès refusé » affiché, ni navigation « Hôtel » ni lien « Chambres » (test) | Conforme (test) |
+| L2-15 | Erreur de chargement | API en erreur (500) puis « Réessayer » | Message français puis contenu affiché | « Le serveur a rencontré une erreur. Veuillez réessayer. » puis sections rechargées (test) | Conforme (test) |
+| L2-16 | Qualité et build | `npm run check` | Prettier, ESLint, tests, build au vert | **42 tests réussis (12 fichiers)**, Prettier et ESLint conformes, build OK (149 modules) | Conforme |
+
+Détail des 7 nouveaux tests frontend (`frontend/src/features/rooms/RoomsPage.test.tsx`) : les 7 scénarios L2-09 à L2-15 ci-dessus, exécutés avec les fixtures des 20 chambres réelles et de la grille tarifaire.
+
+Vérification visuelle conseillée : ouvrir <http://localhost:5173/app/chambres> avec un compte de démonstration réception ou gérant (mots de passe lus dans votre `backend/.env`), réduire la fenêtre à la largeur d'un téléphone (2 colonnes de tuiles) puis passer en tablette (3–4 colonnes).
 

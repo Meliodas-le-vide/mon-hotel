@@ -131,6 +131,8 @@ Chaque entrée : `id`, `created_at` (ISO 8601 UTC, suffixe `+00:00`), `user` (`{
 
 **Droits (DEC-016)** : `rooms.view` admin, gérant, réception ; `rooms.manage` admin et gérant ; `rooms.status` admin, gérant et réception.
 
+**Écran SPA** : `/app/chambres` (plan des chambres en deux sections, changement d'état en deux clics pour la réception, renommage réservé à `rooms.manage`, grille tarifaire consultable) — voir `DESIGN.md` §6.1 et DEC-017.
+
 ## 8. Catalogue des permissions (matrice §2.3)
 
 | Module | Code | Libellé | Attribution initiale (§2.3) |

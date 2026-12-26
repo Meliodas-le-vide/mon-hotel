@@ -191,12 +191,13 @@ Repris de `RoomMapPage` / `RoomStatusTile` / `StatusLegend` de la référence, a
 
 - **Barre de synthèse** en haut : carte `rounded-2xl border p-4` avec le compteur par état (« Libres : 12 · Occupées : 5 · À nettoyer : 2 · En maintenance : 1 »).
 - **Une carte par catégorie** (`surface-card rounded-2xl border p-5`) : « En bas » (Catégorie 1, 10 chambres) et « En haut » (Catégorie 2, 10 chambres), avec libellé de catégorie, tarif de nuit et icône.
-- **Grille de tuiles** : `grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8`. Chaque tuile : `rounded-xl border p-3`, **nom de la chambre** en gras (accents et apostrophes respectés : Ouélé, M'Bahiakro, Grand Alépé…), icône de l'état en haut, catégorie en 11 px en dessous, survol `shadow-theme-md`, focus visible.
+- **Grille de tuiles (DEC-017)** : `grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5`. Chaque tuile (bouton, `min-h-[84px]`) : `rounded-xl border-2 p-3`, **nom de la chambre** en gras (accents et apostrophes respectés : Ouélé, M'Bahiakro, Grand Alépé…), icône de l'état en haut, **libellé texte de l'état** en dessous (11 px), fond et bordure teintés selon l'état, survol `shadow-theme-md`, focus visible ; nom accessible « Nom — État ».
 - **Quatre états opérationnels du lot 2** (jamais la couleur seule : icône + libellé dans l'infobulle et le panneau, légende à points) : **Libre** `success`, **Occupée** `brand`, **À nettoyer** `warning`, **En maintenance** `error`.
 - **Légende** (`StatusLegend`) : points de couleur + libellé texte, toujours affichée.
-- **Clic sur une tuile** : ouvre une fenêtre (`ModalBase`) rappelant le nom, la catégorie, le tarif de nuit et l'état courant ; changement d'état par boutons icône + libellé (désactivés sans la permission requise, confirmation pour les états sensibles) ; renommage de la chambre par une personne autorisée (erreur 422 en français si le nom existe déjà).
+- **Clic sur une tuile** : ouvre une fenêtre (`ModalBase`) rappelant le nom, la catégorie, le tarif de nuit et l'état courant ; changement d'état par boutons icône + libellé, **appliqué en un clic sans confirmation supplémentaire** (deux clics au total depuis la tuile ; action réversible et auditée — DEC-017 ; boutons désactivés sans `rooms.status` ou pour l'état déjà courant) ; renommage de la chambre **affiché uniquement avec `rooms.manage`** (erreur 422 en français si le nom existe déjà) ; bouton de pied « Fermer la fenêtre », distinct de la croix « Fermer » de l'en-tête.
 - **Règle DEC-016** : l'état « Occupée » n'est jamais proposé au choix (il viendra du check-in, lot 4) et une chambre actuellement occupée n'offre aucun changement d'état manuel (options désactivées avec explication).
 - **Tarifs par catégorie** (§5.3) : consultables depuis l'écran des chambres (grille Horaire 1h/2h/3h, Repos, Nuit, Séjour 24h pour chaque catégorie).
+- **Implémentation : livrée au lot 2** — écran `/app/chambres` (`frontend/src/features/rooms/`), section de navigation « Hôtel → Chambres » (DEC-017).
 
 ### 6.2 États d'écran et retours utilisateur
 
@@ -223,16 +224,23 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 **Navigation de la barre latérale** (seuls les écrans livrés sont affichés, sections prêtes pour la suite — décision DEC-014) :
 
 - **Pilotage** : Accueil.
+- **Hôtel** : Chambres (admin, gérant, réception) — ajoutée au lot 2.
 - **Administration** : Utilisateurs (admin), Rôles & permissions (admin), Audit (admin, gérant), État du système (admin).
 - Pied : Mon mot de passe (menu utilisateur), Déconnexion.
-- Les sections Hôtel, Restaurant, Bar, Stocks, Finances, Rapports du §4.1 seront ajoutées à leur lot, sans afficher d'entrée morte.
+- Les sections Restaurant, Bar, Stocks, Finances, Rapports du §4.1 seront ajoutées à leur lot, sans afficher d'entrée morte.
+
+### 7.1 Écran du lot 2 — Chambres
+
+| Route | Écran | Contenu et actions | Accès |
+| --- | --- | --- | --- |
+| `/app/chambres` | Chambres | Synthèse par état (Libres, Occupées, À nettoyer, En maintenance — compteurs et légende) ; sections « En bas » et « En haut » avec tarif de nuit ; tuiles des 20 chambres (nom, icône et libellé d'état) ; fenêtre de détail : changement d'état en un clic (sans « Occupée », options désactivées pour une chambre occupée) et renommage si autorisé ; bouton « Tarifs par catégorie » (grille §5.3) | `rooms.view` ; renommage : `rooms.manage` ; changement d'état : `rooms.status` |
 
 ## 8. Limites et éléments non repris de la référence
 
 - Pas de mode sombre, pas de sélecteur de langue, pas de notifications, pas de recherche globale au lot 1.
 - Pas de page publique de réservation, pas de PWA, pas de graphiques.
 - Pas de stores Zustand ni de données fictives importées : les données viennent uniquement de l'API Laravel.
-- Les composants listés ci-dessus qui ne servent pas au lot 1 (`KpiCard`, `Drawer`, tuiles du plan) ne seront créés qu'au lot où ils sont utilisés, conformément à la règle « pas de fichiers vides » (§14.3) — le présent document fixe leur apparence pour éviter toute dérive.
+- Les composants listés ci-dessus qui ne servent pas encore (`KpiCard`, `Drawer`) ne seront créés qu'au lot où ils sont utilisés, conformément à la règle « pas de fichiers vides » (§14.3) — le présent document fixe leur apparence pour éviter toute dérive. Les tuiles du plan des chambres ont été créées au lot 2 (`RoomStatusTile`).
 
 ## 9. Implémentation prévue (après accord sur ce document)
 
@@ -243,7 +251,7 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 5. Tests Vitest/RTL par composant et par écran ; tests Feature PHPUnit côté backend pour les règles et permissions.
 6. Mise à jour de `docs/RECETTE.md`, `docs/AVANCEMENT.md` et `docs/DESIGN.md` (statut « validé ») après la démonstration du lot 1.
 
-**Statut du document : validé le 26/12/2026 et implémenté au lot 1** (jetons Tailwind, composants, gabarit, écrans `/connexion`, `/app`, `/app/utilisateurs`, `/app/roles`, `/app/audit`, `/app/mot-de-passe`, `/app/systeme`).
+**Statut du document : validé le 26/12/2026 et implémenté au lot 1** (jetons Tailwind, composants, gabarit, écrans `/connexion`, `/app`, `/app/utilisateurs`, `/app/roles`, `/app/audit`, `/app/mot-de-passe`, `/app/systeme`) **puis complété et implémenté au lot 2** pour le plan des chambres et l'écran `/app/chambres` (DEC-015, DEC-016, DEC-017).
 
 
 
