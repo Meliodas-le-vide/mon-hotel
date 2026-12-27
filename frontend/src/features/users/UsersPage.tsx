@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { ActionMenu } from '../../components/ui/ActionMenu'
+import type { ActionMenuItem } from '../../components/ui/ActionMenu'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -125,19 +127,24 @@ export function UsersPage() {
 
   const columns: DataTableColumn<UserItem>[] = [
     {
-      key: 'name',
-      header: 'Nom',
-      render: (user) => <span className="font-medium text-titre">{user.name}</span>,
+      key: 'account',
+      header: 'Compte',
+      render: (user) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium break-words text-titre">{user.name}</span>
+          <span className="text-xs break-words text-texte-attenue">{user.username}</span>
+          {user.email !== null && (
+            <span className="hidden text-xs break-words text-texte-attenue sm:block">
+              {user.email}
+            </span>
+          )}
+        </span>
+      ),
     },
-    {
-      key: 'username',
-      header: 'Identifiant',
-      render: (user) => <span className="text-texte-attenue">{user.username}</span>,
-    },
-    { key: 'email', header: 'E-mail', render: (user) => user.email ?? '—' },
     {
       key: 'roles',
       header: 'Rôles',
+      className: 'hidden md:table-cell',
       render: (user) => (
         <span className="flex flex-wrap gap-1">
           {user.roles.map((role) => (
@@ -161,57 +168,48 @@ export function UsersPage() {
       key: 'actions',
       header: 'Actions',
       className: 'text-right',
-      render: (user) => (
-        <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="edit"
-            aria-label={`Modifier le compte ${user.username}`}
-            onClick={() => {
+      stickyRight: true,
+      render: (user) => {
+        const items: ActionMenuItem[] = [
+          {
+            key: 'edit',
+            label: 'Modifier',
+            icon: 'edit',
+            onSelect: () => {
               setEditingUser(user)
               setFormOpen(true)
-            }}
-          >
-            Modifier
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="key"
-            aria-label={`Réinitialiser le mot de passe de ${user.username}`}
-            onClick={() => setResetUser(user)}
-          >
-            Réinitialiser
-          </Button>
-          {user.is_active ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`Désactiver le compte ${user.username}`}
-              className="text-error-600 dark:text-error-700"
-              onClick={() => {
-                setConfirmError(null)
-                setConfirm({ user, action: 'deactivate' })
-              }}
-            >
-              Désactiver
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`Réactiver le compte ${user.username}`}
-              onClick={() => {
-                setConfirmError(null)
-                setConfirm({ user, action: 'activate' })
-              }}
-            >
-              Réactiver
-            </Button>
-          )}
-        </div>
-      ),
+            },
+          },
+          {
+            key: 'reset',
+            label: 'Réinitialiser le mot de passe',
+            icon: 'key',
+            onSelect: () => setResetUser(user),
+          },
+          user.is_active
+            ? {
+                key: 'deactivate',
+                label: 'Désactiver le compte',
+                icon: 'user-x',
+                tone: 'danger',
+                onSelect: () => {
+                  setConfirmError(null)
+                  setConfirm({ user, action: 'deactivate' })
+                },
+              }
+            : {
+                key: 'activate',
+                label: 'Réactiver le compte',
+                icon: 'check',
+                onSelect: () => {
+                  setConfirmError(null)
+                  setConfirm({ user, action: 'activate' })
+                },
+              },
+        ]
+
+        return <ActionMenu label={`Actions du compte ${user.username}`} items={items} />
+      },
     },
   ]
 
@@ -268,6 +266,7 @@ export function UsersPage() {
           rows={data?.data ?? []}
           rowKey={(user) => user.id}
           loading={loading}
+          minWidth={null}
           empty={
             <EmptyState
               icon="users"

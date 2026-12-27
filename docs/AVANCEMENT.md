@@ -63,6 +63,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-020 | Thème clair / sombre mémorisé (soleil/lune), en-tête aligné sur la référence, règle d'inspiration frontend dans `.clinerules/projet.md` | 27/12/2026 |
 | DEC-021 | Lot 3 : clients, réservations (une chambre, statuts, annulation sans frais, non-présentation manuelle, Nuit 22h→12h, montant estimé Nuit), disponibilité/maintenance, API « Mon profil », Q04/Q05/Q06/Q19 closes | 27/12/2026 |
 | DEC-022 | Frontend du lot 3 : clients en cartes, réservations (filtres, Nuit, chambres disponibles, client inline, annulation/non-présentation), « Mon profil » (`/app/profil`) | 27/12/2026 |
+| DEC-023 | Barres de défilement fines et discrètes (clair/sombre), tableaux Utilisateurs et Réservations sans défilement horizontal sur ordinateur (actions dans un menu « … », colonne d'actions collante sur téléphone) | 27/12/2026 |
 
 ## Questions ouvertes
 
@@ -144,6 +145,16 @@ Demandes du propriétaire (27/12/2026), sans nouvelle fonctionnalité métier, t
   - navigation : « Hôtel » → Chambres, Réservations, Clients ; menu utilisateur → « Mon profil » ; raccourcis d'accueil ;
   - tests : 14 nouveaux tests Vitest/RTL (57 au total, 16 fichiers), Prettier, ESLint et build (165 modules) au vert, démonstration L3-12 à L3-21 conforme ([`RECETTE.md`](RECETTE.md) §9).
 - **Hors périmètre du lot 3** : séjours, check-in/check-out et moteur tarifaire (lot 4), factures et paiements (lot 5), extension de la disponibilité aux séjours (lot 4).
+
+## Évolutions d'interface après le lot 3 (27/12/2026, DEC-023)
+
+Demandes du propriétaire, sans nouvelle fonctionnalité métier :
+
+- **Barres de défilement** (`frontend/src/styles/app.css`) : 6 px, pouce arrondi, piste et coin transparents, aucune flèche ; jetons `--color-scrollbar` / `--color-scrollbar-survol` (`#d0d5dd` / `#98a2b3` en clair, `#344054` / `#475467` en sombre) ; repli Firefox `scrollbar-width: thin` + `scrollbar-color` ; le défilement reste natif (aucun conteneur masqué). Vérifié sur le CSS compilé et par capture Chrome headless (clair et sombre).
+- **Actions regroupées** : composant `ActionMenu` (bouton « … » 44×44 px avec infobulle, menu en portail, clavier et clic extérieur) ; `DataTable` accepte `minWidth` (`null` pour s'adapter) et une colonne d'actions collante à droite (`stickyRight`) ; icônes `more-horizontal`, `ban`, `user-x` ; formateur `formatShortDayTimeFr`.
+- **Tableau Utilisateurs** : colonne Compte (nom, identifiant, e-mail masqué sous `sm`), Rôles masqués sous `md`, actions Modifier / Réinitialiser le mot de passe / Désactiver ou Réactiver dans le menu « … » ; aucun défilement horizontal mesuré à 1024 px et 1280 px, tableau complet à 375 px.
+- **Tableau Réservations** : période compacte (jour/mois + heure, dates complètes en infobulle), colonnes Chambre / Montant estimé / téléphone à partir de `xl`, actions Modifier / Annuler la réservation / Marquer non présentée dans le menu « … » ; aucun défilement horizontal mesuré à 1024 px et 1280 px ; sur téléphone (375 px), le tableau défile horizontalement mais la colonne Actions reste collante et visible.
+- **Tests** : 3 nouveaux tests `ActionMenu` et 2 tests `formatShortDayTimeFr` (62 tests au total, 17 fichiers) ; tests Utilisateurs, Réservations et formulaire de réservation adaptés au menu ; Prettier, ESLint et build (166 modules) au vert ; démonstration L3-22 à L3-25 conforme ([`RECETTE.md`](RECETTE.md) §10).
 
 ## Tag `lot-0` (créé)
 

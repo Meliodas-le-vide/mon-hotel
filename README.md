@@ -30,12 +30,14 @@ Après validation du lot 2 (tag `lot-2`) : **thème clair / sombre** mémorisé 
 
 **Lot 3 — clients et réservations : terminé le 27/12/2026** (backend et frontend ; DEC-021, DEC-022) : fiches clients, réservations (une chambre, statuts, annulation sans frais, non-présentation manuelle, bouton « Nuit » 22h → 12h le lendemain, montant estimé pour la Nuit ou « À calculer »), disponibilité avec règle de maintenance (chambres disponibles seules proposées), et **Mon profil** (`/app/profil` : e-mail et téléphone modifiables, nom et rôle en lecture seule, changement du mot de passe). Écrans : **Clients** en cartes (`/app/clients`), **Réservations** filtrables (`/app/reservations`) et **Mon profil**, en thème clair et sombre, pensés pour téléphone et tablette. Les lots 4 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
+Après le lot 3 (DEC-023) : **barres de défilement** fines et discrètes aux couleurs du thème clair et sombre (sans piste ni flèches, défilement natif conservé), **tableaux Utilisateurs et Réservations sans défilement horizontal sur ordinateur** (actions regroupées dans un menu « … » avec infobulle) et **actions toujours accessibles sur téléphone** (colonne d'actions collante à droite).
+
 ## Documentation
 
 | Document | Contenu |
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-022) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-023) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system validé et implémenté : palette jaune foncé + gris, composants, écrans |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |

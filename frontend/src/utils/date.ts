@@ -11,6 +11,13 @@ const SHORT_DATE_TIME_FORMATTER = new Intl.DateTimeFormat('fr-FR', {
   minute: '2-digit',
 })
 
+const SHORT_DAY_TIME_FORMATTER = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 /** Formate un horodatage ISO 8601 en date et heure françaises lisibles (§13.3). */
 export function formatDateTimeFr(isoDate: string): string {
   const date = new Date(isoDate)
@@ -31,6 +38,17 @@ export function formatShortDateTimeFr(isoDate: string): string {
   }
 
   return SHORT_DATE_TIME_FORMATTER.format(date)
+}
+
+/** Formate un horodatage ISO 8601 en jour, mois et heure courts (ex. 28/12 22:00). */
+export function formatShortDayTimeFr(isoDate: string): string {
+  const date = new Date(isoDate)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Date inconnue'
+  }
+
+  return SHORT_DAY_TIME_FORMATTER.format(date)
 }
 
 /**

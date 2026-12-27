@@ -123,8 +123,9 @@ describe('ReservationFormModal', () => {
     await screen.findByText('RES-2026-0001')
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Modifier la réservation RES-2026-0001' }),
+      screen.getByRole('button', { name: 'Actions de la réservation RES-2026-0001' }),
     )
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Modifier' }))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('Modifier la réservation')
 

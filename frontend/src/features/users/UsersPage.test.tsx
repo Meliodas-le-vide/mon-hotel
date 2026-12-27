@@ -54,7 +54,13 @@ describe('UsersPage', () => {
     expect(screen.getByText('Actif')).toBeInTheDocument()
     expect(screen.getByText('Inactif')).toBeInTheDocument()
     expect(screen.getByText('2 éléments — page 1 sur 1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Réactiver le compte ancien' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions du compte ancien' }))
+    expect(screen.getByRole('menuitem', { name: 'Réactiver le compte' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Modifier' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'Réinitialiser le mot de passe' }),
+    ).toBeInTheDocument()
   })
 
   it('désactive un compte après confirmation', async () => {
@@ -69,7 +75,8 @@ describe('UsersPage', () => {
     renderApp('/app/utilisateurs')
     await screen.findByText('reception')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Désactiver le compte reception' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Actions du compte reception' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Désactiver le compte' }))
 
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('Désactiver le compte')

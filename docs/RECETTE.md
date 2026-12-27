@@ -225,3 +225,16 @@ Périmètre vérifié : clients en cartes, réservations (liste, formulaire, ann
 
 Vérification visuelle conseillée : avec un compte réception (`backend/.env`), ouvrir `/app/clients` (cartes en clair puis en sombre, réduire la fenêtre à la taille d'un téléphone), `/app/reservations` (créer une réservation avec « Nuit »), puis `/app/profil` via le menu utilisateur.
 
+## 10. Recette de l'évolution d'interface (27/12/2026, DEC-023)
+
+Périmètre vérifié : barres de défilement fines et discrètes en thème clair et sombre, tableaux Utilisateurs et Réservations sans défilement horizontal sur ordinateur, actions regroupées dans un menu « … » et accessibles sur téléphone.
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L3-22 | Barres de défilement | Ouvrir une zone défilante (page, barre latérale, fenêtre, tableau) en thème clair puis sombre | Barre fine sans flèche ni piste, pouce arrondi gris (`#d0d5dd` en clair, `#344054` en sombre) ; le défilement fonctionne | Règles présentes dans le CSS compilé (`@supports selector(::-webkit-scrollbar)`, 6 px, boutons masqués, jetons clair/sombre ; repli Firefox `scrollbar-width: thin`) ; capture Chrome headless conforme en clair et en sombre | Conforme |
+| L3-23 | Tableau Utilisateurs | Ouvrir `/app/utilisateurs` à 1024 px puis 1280 px ; ouvrir le menu « … » d'un compte | Aucun défilement horizontal ; actions Modifier, Réinitialiser le mot de passe, Désactiver / Réactiver dans le menu ; infobulle sur le bouton | Mesure Chrome headless sur le CSS compilé : `scrollWidth = clientWidth` à 694 px (1024 px) et 952 px (1280 px) ; menu ouvert, action déclenchée, fermeture par Échap et clic extérieur (test `ActionMenu` + `UsersPage`) | Conforme |
+| L3-24 | Tableau Réservations et téléphone | Ouvrir `/app/reservations` à 1024 px, 1280 px puis 375 px ; ouvrir le menu « … » d'une réservation confirmée | Aucun défilement horizontal sur ordinateur ; période compacte, colonnes secondaires à partir de `xl` ; sur téléphone, colonne Actions collante et cliquable | Mesure Chrome headless : `scrollWidth = clientWidth` à 694 px et 952 px ; à 375 px, défilement horizontal du tableau mais colonne Actions visible (`actionsVisible = true`) ; menu Modifier / Annuler la réservation / Marquer non présentée (tests `ReservationsPage` et `ReservationFormModal`) | Conforme |
+| L3-25 | Qualité et build | `npm run check` | Prettier, ESLint, tests, build au vert | **62 tests réussis (17 fichiers)**, build 166 modules | Conforme |
+
+Vérification visuelle conseillée : ouvrir `/app/utilisateurs` et `/app/reservations` sur ordinateur (aucune barre horizontale dans les tableaux), ouvrir le menu « … » de chaque ligne, puis réduire la fenêtre à la largeur d'un téléphone (menu « … » toujours atteignable à droite) et basculer en thème sombre pour observer le pouce des barres de défilement.
+

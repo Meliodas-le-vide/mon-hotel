@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { ActionMenu } from '../../components/ui/ActionMenu'
+import type { ActionMenuItem } from '../../components/ui/ActionMenu'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -19,7 +21,7 @@ import { ApiError } from '../../services/api/client'
 import { listReservations, markReservationNoShow } from '../../services/api/reservations'
 import type { ReservationItem } from '../../services/api/reservations'
 import { formatFcfa } from '../../utils/currency'
-import { formatShortDateTimeFr } from '../../utils/date'
+import { formatShortDateTimeFr, formatShortDayTimeFr } from '../../utils/date'
 import { CancelReservationModal } from './CancelReservationModal'
 import { ReservationFormModal } from './ReservationFormModal'
 import { RESERVATION_STATUS_META, RESERVATION_STATUS_ORDER } from './reservationStatus'
@@ -170,15 +172,18 @@ export function ReservationsPage() {
       key: 'client',
       header: 'Client',
       render: (reservation) => (
-        <span className="flex flex-col">
-          <span className="font-medium text-titre">{reservation.client.full_name}</span>
-          <span className="text-xs text-texte-attenue">{reservation.client.phone}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium break-words text-titre">{reservation.client.full_name}</span>
+          <span className="hidden text-xs text-texte-attenue xl:block">
+            {reservation.client.phone}
+          </span>
         </span>
       ),
     },
     {
       key: 'room',
       header: 'Chambre',
+      className: 'hidden xl:table-cell',
       render: (reservation) => (
         <span className="flex flex-col">
           <span className="font-medium text-texte">{reservation.room.name}</span>
@@ -190,12 +195,17 @@ export function ReservationsPage() {
       key: 'period',
       header: 'Période',
       render: (reservation) => (
-        <span className="flex flex-col text-xs text-texte">
+        <span
+          className="flex flex-col text-xs text-texte"
+          title={`Arrivée : ${formatShortDateTimeFr(reservation.expected_arrival_at)} — Départ : ${formatShortDateTimeFr(reservation.expected_departure_at)}`}
+        >
           <span className="whitespace-nowrap">
-            Arrivée : {formatShortDateTimeFr(reservation.expected_arrival_at)}
+            <span className="sr-only">Arrivée : </span>
+            {formatShortDayTimeFr(reservation.expected_arrival_at)}
           </span>
-          <span className="whitespace-nowrap">
-            Départ : {formatShortDateTimeFr(reservation.expected_departure_at)}
+          <span className="whitespace-nowrap text-texte-attenue">
+            <span className="sr-only">Départ : </span>
+            {formatShortDayTimeFr(reservation.expected_departure_at)}
           </span>
         </span>
       ),
@@ -203,6 +213,7 @@ export function ReservationsPage() {
     {
       key: 'estimate',
       header: 'Montant estimé',
+      className: 'hidden xl:table-cell',
       render: (reservation) => (
         <span className="whitespace-nowrap text-texte">
           {reservation.estimated_amount !== null
@@ -224,45 +235,44 @@ export function ReservationsPage() {
       key: 'actions',
       header: 'Actions',
       className: 'text-right',
-      render: (reservation) =>
-        reservation.status === 'confirmee' ? (
-          <div className="flex flex-wrap justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="edit"
-              aria-label={`Modifier la réservation ${reservation.reference}`}
-              onClick={() => {
-                setEditing(reservation)
-                setFormOpen(true)
-              }}
-            >
-              Modifier
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`Annuler la réservation ${reservation.reference}`}
-              className="text-error-600 dark:text-error-700"
-              onClick={() => setCancelTarget(reservation)}
-            >
-              Annuler
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`Marquer la réservation ${reservation.reference} non présentée`}
-              onClick={() => {
-                setNoShowError(null)
-                setNoShowTarget(reservation)
-              }}
-            >
-              Non présentée
-            </Button>
-          </div>
-        ) : (
-          <span className="text-texte-attenue">—</span>
-        ),
+      stickyRight: true,
+      render: (reservation) => {
+        if (reservation.status !== 'confirmee') {
+          return <span className="text-texte-attenue">—</span>
+        }
+
+        const items: ActionMenuItem[] = [
+          {
+            key: 'edit',
+            label: 'Modifier',
+            icon: 'edit',
+            onSelect: () => {
+              setEditing(reservation)
+              setFormOpen(true)
+            },
+          },
+          {
+            key: 'cancel',
+            label: 'Annuler la réservation',
+            icon: 'ban',
+            tone: 'danger',
+            onSelect: () => setCancelTarget(reservation),
+          },
+          {
+            key: 'noshow',
+            label: 'Marquer non présentée',
+            icon: 'user-x',
+            onSelect: () => {
+              setNoShowError(null)
+              setNoShowTarget(reservation)
+            },
+          },
+        ]
+
+        return (
+          <ActionMenu label={`Actions de la réservation ${reservation.reference}`} items={items} />
+        )
+      },
     },
   ]
 

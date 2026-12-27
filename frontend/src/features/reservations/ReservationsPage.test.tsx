@@ -29,17 +29,20 @@ describe('ReservationsPage', () => {
     expect(reference2.closest('tr')).toHaveTextContent('À calculer')
 
     expect(
-      screen.getByRole('button', { name: 'Modifier la réservation RES-2026-0001' }),
+      screen.getByRole('button', { name: 'Actions de la réservation RES-2026-0001' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Annuler la réservation RES-2026-0001' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Marquer la réservation RES-2026-0001 non présentée' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Modifier la réservation RES-2026-0002' }),
+      screen.queryByRole('button', { name: 'Actions de la réservation RES-2026-0002' }),
     ).not.toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Actions de la réservation RES-2026-0001' }),
+    )
+    expect(screen.getByRole('menuitem', { name: 'Modifier' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Annuler la réservation' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Marquer non présentée' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+
     expect(screen.getByText('2 éléments — page 1 sur 1')).toBeInTheDocument()
 
     await userEvent.type(screen.getByLabelText('Recherche'), 'Kouassi')
@@ -70,8 +73,9 @@ describe('ReservationsPage', () => {
     await screen.findByText('RES-2026-0001')
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Annuler la réservation RES-2026-0001' }),
+      screen.getByRole('button', { name: 'Actions de la réservation RES-2026-0001' }),
     )
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Annuler la réservation' }))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('Annuler la réservation')
 
@@ -103,8 +107,9 @@ describe('ReservationsPage', () => {
     await screen.findByText('RES-2026-0001')
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Marquer la réservation RES-2026-0001 non présentée' }),
+      screen.getByRole('button', { name: 'Actions de la réservation RES-2026-0001' }),
     )
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Marquer non présentée' }))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('Marquer comme non présentée ?')
 

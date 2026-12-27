@@ -89,6 +89,10 @@
   --color-primaire-clair: #fbf4dc;
   --color-focus: #b8860b;
 
+  /* Barres de défilement (DEC-023) : pouce discret, piste transparente */
+  --color-scrollbar: #d0d5dd;
+  --color-scrollbar-survol: #98a2b3;
+
   /* Ombres (reprises de la référence) */
   --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
   --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
@@ -156,6 +160,10 @@
   --color-info-200: #17557a;
   --color-info-700: #7cd4fd;
 
+  /* Barres de défilement : pouce plus clair sur fond sombre */
+  --color-scrollbar: #344054;
+  --color-scrollbar-survol: #475467;
+
   /* Ombres renforcées sur fond sombre */
   --shadow-theme-xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
   --shadow-theme-sm: 0px 1px 3px 0px rgba(0, 0, 0, 0.5), 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
@@ -181,5 +189,45 @@
   /* Anneau de focus visible pour la navigation au clavier (§13.3). */
   :focus-visible {
     @apply outline-[3px] outline-offset-2 outline-focus;
+  }
+
+  /*
+   * Barres de défilement fines et discrètes (DEC-023), inspirées de la
+   * référence : sans piste, sans coin ni flèches, pouce arrondi aux couleurs
+   * du thème clair / sombre. Le défilement reste natif et n'est jamais masqué.
+   */
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background-color: var(--color-scrollbar);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-scrollbar-survol);
+    }
+  }
+
+  /* Firefox et navigateurs sans pseudo-éléments WebKit. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar) transparent;
+    }
   }
 }

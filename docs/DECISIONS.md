@@ -290,6 +290,20 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 - **Validée par :** propriétaire du projet — **Date :** 27/12/2026.
 - **Sections concernées :** §4.1, §4.2, §5.4, §5.5, §5.6, §13.3, §14.4 ; complète DEC-014, DEC-020 et DEC-021.
 
+## DEC-023 — Barres de défilement discrètes, tableaux sans défilement horizontal et actions regroupées (ergonomie, 27/12/2026)
+
+- **Question :** comment rendre les barres de défilement plus discrètes sans bloquer le défilement, supprimer le défilement horizontal des tableaux Utilisateurs et Réservations sur ordinateur, et garder les actions accessibles sur téléphone ?
+- **Décision retenue :**
+  - **Barres de défilement** (inspirées de `_references/hotel-react`, `frontend/src/styles/app.css`) : fines (**6 px**), pouce arrondi, piste et coin transparents, **aucune flèche** (`::-webkit-scrollbar-button` masqué) ; couleurs du thème via les jetons `--color-scrollbar` / `--color-scrollbar-survol` : `#d0d5dd` / `#98a2b3` en clair, `#344054` / `#475467` en sombre. Repli Firefox : `scrollbar-width: thin` et `scrollbar-color`. Le défilement reste natif et n'est **jamais masqué** (pas de `display: none` ni de `scrollbar-width: none`) ; les règles s'appliquent à tous les conteneurs (page, barre latérale, fenêtres, tableaux).
+  - **Menu d'actions « … »** (`ActionMenu`) : bouton 44×44 px avec `aria-label` et infobulle (`title`), menu rendu dans un portail pour ne pas être rogné par les tableaux défilants ; entrées avec icône et libellé texte (`role="menuitem"`), fermeture au clic extérieur, par Échap (focus rendu au bouton) ou après le choix ; navigation par flèches Haut/Bas et Début/Fin ; action sensible en `error-600`.
+  - **Tableau Utilisateurs** : colonnes **Compte** (nom, identifiant, e-mail masqué sous `sm`), **Rôles** (masqués sous `md`), **État**, **Actions** ; les actions (Modifier, Réinitialiser le mot de passe, Désactiver ou Réactiver le compte) sont regroupées dans le menu « … » ; plus de largeur minimale forcée (`minWidth={null}`) → aucun défilement horizontal sur ordinateur, et le tableau tient sur un écran de téléphone (375 px).
+  - **Tableau Réservations** : période affichée en deux lignes compactes (jour/mois + heure ; dates complètes en infobulle et libellés « Arrivée » / « Départ » pour les lecteurs d'écran) ; colonnes **Chambre**, **Montant estimé** et téléphone du client affichés à partir de `xl` (1280 px) ; actions **Modifier**, **Annuler la réservation** et **Marquer non présentée** regroupées dans le menu « … » sur les réservations confirmées ; aucun défilement horizontal à 1024 px et 1280 px.
+  - **Téléphone** : la colonne **Actions** est collante à droite (`stickyRight`, fond `surface`, bordure gauche subtile) dans les deux tableaux : elle reste visible et cliquable même si le tableau des réservations défile horizontalement.
+  - **Ajouts** : icônes `more-horizontal`, `ban`, `user-x` ; formateur `formatShortDayTimeFr` (`28/12 22:00`).
+  - **Aucun changement de logique** : permissions, appels API, fenêtres de confirmation et textes des actions inchangés.
+- **Validée par :** propriétaire du projet — **Date :** 27/12/2026.
+- **Sections concernées :** §4.1, §5.1, §5.3, §5.5, §6.3, §7, §7.2, §13.3 ; complète DEC-020 et DEC-022.
+
 ---
 
 ## Questions encore ouvertes
