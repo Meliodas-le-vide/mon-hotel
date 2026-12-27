@@ -7,9 +7,12 @@ export type RoomStatusMeta = {
   /** Libellé au pluriel des compteurs de synthèse. */
   summaryLabel: string
   tone: BadgeTone
+  /** Icône de l'état (15 px sur les tuiles) — référence `RoomStatusTile`. */
   icon: string
+  /** Bordure 1 px teinte 200, fond teinte 50, texte teinte 700 (DEC-018). */
   tileClass: string
-  iconClass: string
+  /** Couleur du point de la légende (DEC-018). */
+  dotClass: string
 }
 
 /** Ordre d'affichage des 4 états du lot 2 (DEC-015). */
@@ -21,38 +24,42 @@ export const ROOM_STATUS_ORDER: RoomStatus[] = ['libre', 'occupee', 'a_nettoyer'
  */
 export const MANUAL_ROOM_STATUSES: RoomStatus[] = ['libre', 'a_nettoyer', 'en_maintenance']
 
+/**
+ * Couleurs des états (DEC-018) : « Occupée » est en bleu (`info`) pour ne pas
+ * être confondue avec « À nettoyer » (`warning`).
+ */
 export const ROOM_STATUS_META: Record<RoomStatus, RoomStatusMeta> = {
   libre: {
     label: 'Libre',
     summaryLabel: 'Libres',
     tone: 'success',
-    icon: 'check-circle',
-    tileClass: 'border-success-500 bg-success-50 hover:bg-success-100',
-    iconClass: 'text-success-700',
+    icon: 'bed',
+    tileClass: 'border-success-200 bg-success-50 text-success-700',
+    dotClass: 'bg-success-500',
   },
   occupee: {
     label: 'Occupée',
     summaryLabel: 'Occupées',
-    tone: 'brand',
-    icon: 'bed',
-    tileClass: 'border-primaire bg-primaire-clair hover:bg-brand-100',
-    iconClass: 'text-brand-800',
+    tone: 'info',
+    icon: 'users',
+    tileClass: 'border-info-200 bg-info-50 text-info-700',
+    dotClass: 'bg-info-500',
   },
   a_nettoyer: {
     label: 'À nettoyer',
     summaryLabel: 'À nettoyer',
     tone: 'warning',
     icon: 'sparkles',
-    tileClass: 'border-warning-500 bg-warning-50 hover:bg-warning-100',
-    iconClass: 'text-warning-700',
+    tileClass: 'border-warning-200 bg-warning-50 text-warning-700',
+    dotClass: 'bg-warning-500',
   },
   en_maintenance: {
     label: 'En maintenance',
     summaryLabel: 'En maintenance',
     tone: 'error',
-    icon: 'wrench',
-    tileClass: 'border-error-500 bg-error-50 hover:bg-error-100',
-    iconClass: 'text-error-700',
+    icon: 'key',
+    tileClass: 'border-error-200 bg-error-50 text-error-700',
+    dotClass: 'bg-error-500',
   },
 }
 

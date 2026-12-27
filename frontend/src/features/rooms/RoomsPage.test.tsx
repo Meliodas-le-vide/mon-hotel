@@ -161,11 +161,23 @@ describe('RoomsPage', () => {
     expect(screen.getByRole('button', { name: 'Grand Alépé — Libre' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(20)
 
+    const occupeeTile = screen.getByRole('button', { name: 'Ouélé — Occupée' })
+    expect(occupeeTile).toHaveClass('border-info-200', 'bg-info-50', 'text-info-700', 'min-h-16')
+
+    const legend = screen.getByRole('list', { name: 'Légende des états' })
+    expect(legend).toHaveTextContent('Libre')
+    expect(legend).toHaveTextContent('Occupée')
+    expect(legend).toHaveTextContent('À nettoyer')
+    expect(legend).toHaveTextContent('En maintenance')
+    expect(within(legend).getByText('Occupée').closest('li')?.querySelector('span')).toHaveClass(
+      'bg-info-500',
+    )
+
     const counters = screen.getByRole('list', { name: 'Compteurs par état' })
-    expect(within(counters).getByText('Libres').closest('li')).toHaveTextContent('17')
-    expect(within(counters).getByText('Occupées').closest('li')).toHaveTextContent('1')
-    expect(within(counters).getByText('À nettoyer').closest('li')).toHaveTextContent('1')
-    expect(within(counters).getByText('En maintenance').closest('li')).toHaveTextContent('1')
+    expect(counters).toHaveTextContent('Libres : 17')
+    expect(counters).toHaveTextContent('Occupées : 1')
+    expect(counters).toHaveTextContent('À nettoyer : 1')
+    expect(counters).toHaveTextContent('En maintenance : 1')
 
     const nav = screen.getByRole('navigation', { name: 'Hôtel' })
     expect(nav).toHaveTextContent('Chambres')
@@ -210,8 +222,8 @@ describe('RoomsPage', () => {
     ).toBeInTheDocument()
 
     const counters = screen.getByRole('list', { name: 'Compteurs par état' })
-    expect(within(counters).getByText('Libres').closest('li')).toHaveTextContent('16')
-    expect(within(counters).getByText('À nettoyer').closest('li')).toHaveTextContent('2')
+    expect(counters).toHaveTextContent('Libres : 16')
+    expect(counters).toHaveTextContent('À nettoyer : 2')
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer la fenêtre' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { FormError } from '../../components/ui/FormError'
+import { IconBase } from '../../components/ui/IconBase'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { ApiError } from '../../services/api/client'
@@ -129,17 +129,30 @@ export function RoomsPage() {
         </div>
       ) : (
         <>
-          <Card className="mb-6">
+          <Card className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <ul
-              aria-label="Compteurs par état"
-              className="flex flex-wrap items-center gap-x-6 gap-y-3"
+              aria-label="Légende des états"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2"
             >
               {ROOM_STATUS_ORDER.map((status) => (
-                <li key={status} className="flex items-center gap-2">
-                  <Badge tone={ROOM_STATUS_META[status].tone} dot>
-                    {ROOM_STATUS_META[status].summaryLabel}
-                  </Badge>
-                  <span className="text-lg font-semibold text-titre">{counts[status]}</span>
+                <li key={status} className="inline-flex items-center gap-2 text-xs text-texte">
+                  <span
+                    aria-hidden="true"
+                    className={`h-3 w-3 rounded-full ${ROOM_STATUS_META[status].dotClass}`}
+                  />
+                  {ROOM_STATUS_META[status].label}
+                </li>
+              ))}
+            </ul>
+
+            <ul
+              aria-label="Compteurs par état"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-texte"
+            >
+              {ROOM_STATUS_ORDER.map((status) => (
+                <li key={status} className="whitespace-nowrap">
+                  {ROOM_STATUS_META[status].summaryLabel} :{' '}
+                  <span className="font-bold text-titre">{counts[status]}</span>
                 </li>
               ))}
             </ul>
@@ -151,18 +164,14 @@ export function RoomsPage() {
 
               return (
                 <Card key={category.code} aria-labelledby={`categorie-${category.code}`}>
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h2
-                        id={`categorie-${category.code}`}
-                        className="text-lg font-semibold text-titre"
-                      >
-                        {category.name}
-                      </h2>
-                      {category.description !== null && (
-                        <p className="text-sm text-texte-attenue">{category.description}</p>
-                      )}
-                    </div>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <h2
+                      id={`categorie-${category.code}`}
+                      className="flex items-center gap-2 text-sm font-semibold text-titre"
+                    >
+                      <IconBase name="layers" size={16} className="text-brand-500" />
+                      {category.name}
+                    </h2>
                     {category.night_rate !== null && (
                       <p className="text-sm text-texte">
                         Nuit :{' '}

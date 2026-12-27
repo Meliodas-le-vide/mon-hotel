@@ -55,6 +55,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-015 | Chambres réelles du lot 2 : noms uniques (2 catégories de 10), 4 états, tarifs §5.3 — Q01 close | 26/12/2026 |
 | DEC-016 | Droits sur les chambres (`rooms.manage`, `rooms.status`) et règle de l'état « Occupée » | 26/12/2026 |
 | DEC-017 | Écran des chambres : ergonomie mobile et parcours réception (deux clics, renommage masqué sans `rooms.manage`) | 26/12/2026 |
+| DEC-018 | Écran des chambres : alignement sur la capture de référence (tuiles 200/50/700 min 64 px, icônes 15 px, en-têtes, synthèse, « Occupée » en bleu) | 26/12/2026 |
 
 ## Questions ouvertes
 
@@ -90,7 +91,7 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
 - Périmètre (§20) : chambres, états, paramètres. Condition de fin : « Les 20 chambres sont consultables » — atteinte.
 - **Données réelles (DEC-015)** : noms uniques (2 catégories de 10 : « En bas » / « En haut »), 4 états (Libre, Occupée, À nettoyer, En maintenance), tarifs du §5.3 par catégorie. **Q01 est close.**
 - **Droits et règles d'état (DEC-016)** : `rooms.view` (admin, gérant, réception) ; `rooms.manage` (admin, gérant) ; `rooms.status` (admin, gérant, réception) ; l'état « Occupée » n'est jamais choisi à la main et une chambre occupée ne change pas d'état manuellement (422).
-- **Ergonomie de l'écran (DEC-017)** : tuiles tactiles en 2 à 5 colonnes selon l'écran ; réception : changement d'état en deux clics (tuile puis bouton d'état), appliqué immédiatement sans confirmation supplémentaire ; renommage masqué sans `rooms.manage` ; « Occupée » jamais proposé, options désactivées pour une chambre occupée avec explication.
+- **Ergonomie de l'écran (DEC-017, DEC-018)** : tuiles tactiles alignées sur la référence (bordure 1 px teinte 200, fond teinte 50, texte teinte 700, nom en gras, icône 15 px, min 64 px) en 2 à 5 colonnes selon l'écran ; en-têtes de section avec icône « couches » ; synthèse avec légende à gauche et compteurs à droite ; « Occupée » en bleu (`info`) ; réception : changement d'état en deux clics (tuile puis bouton d'état), appliqué immédiatement sans confirmation supplémentaire ; renommage masqué sans `rooms.manage` ; « Occupée » jamais proposé, options désactivées pour une chambre occupée avec explication.
 - **Backend : terminé** le 26/12/2026 :
   - migration `room_categories`, `rooms` (`name` unique, `floor_or_area`, `operational_status`, `is_active`, `description`), `room_rates` ;
   - énumération `RoomOperationalStatus` (4 états, libellés français), modèles `RoomCategory`, `Room`, `RoomRate` ;

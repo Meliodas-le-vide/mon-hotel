@@ -25,6 +25,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-015 | Chambres réelles du lot 2 (Q01) | Noms réels uniques répartis en 2 catégories de 10, 4 états, tarifs du §5.3 | Propriétaire du projet | 26/12/2026 |
 | DEC-016 | Droits sur les chambres et règle de l'état « Occupée » | `rooms.manage` (admin, gérant), `rooms.status` (admin, gérant, réception) ; « Occupée » non manuel | Propriétaire du projet | 26/12/2026 |
 | DEC-017 | Écran des chambres : ergonomie mobile et parcours réception | Tuiles tactiles, état changé en deux clics sans confirmation supplémentaire, renommage masqué sans `rooms.manage` | Propriétaire du projet | 26/12/2026 |
+| DEC-018 | Écran des chambres : alignement sur la capture de référence | Tuiles teinte 200/50/700 (min 64 px), icônes 15 px, en-têtes avec icône « couches », légende à gauche + compteurs à droite, « Occupée » en bleu | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -212,6 +213,19 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
   - **Retours utilisateur** : compteurs par état et légende en tête d'écran, chargement par `Skeleton`, erreur en français avec « Réessayer », succès par toast, accents et apostrophes des noms réels respectés.
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §4.1, §4.2, §5.1, §13.3, §14.4 ; complète DEC-014, DEC-015 et DEC-016.
+
+## DEC-018 — Écran des chambres : alignement sur la capture de référence (lot 2)
+
+- **Question :** comment finaliser le rendu de `/app/chambres` pour suivre fidèlement la capture de référence et `_references/hotel-react/src/components/hotel/RoomStatusTile.tsx` ?
+- **Décision retenue :**
+  - **Tuiles** : `flex flex-col items-start gap-1 rounded-xl border p-3`, bordure 1 px en **teinte 200**, fond en **teinte 50** et texte en **teinte 700** de l'état ; nom en gras (`text-sm font-bold`), libellé d'état en 11 px (opacité 80 %) en dessous ; **icône de 15 px à droite** : lit pour Libre, personnes pour Occupée, étincelles pour À nettoyer, clé pour En maintenance ; hauteur minimale ramenée de 84 px à **64 px** (`min-h-16`, cible tactile), sans espace vide (`justify-between` retiré), ombre au survol (`shadow-theme-md`). *Remplace la règle des 84 px de DEC-017.*
+  - **Sections** : en-tête `text-sm font-semibold` précédé de l'icône « couches » (`layers`, `text-brand-500`), sans phrase de description ; tarif de nuit conservé à droite.
+  - **Synthèse en tête** : carte unique avec la **légende à gauche** (points de 12 px + libellé) et les **compteurs à droite** (« Libres : 17 · Occupées : 1 · … »).
+  - **Couleur « Occupée »** : **bleu** (`info` : bordure `info-200`, fond `info-50`, texte `info-700`, point `info-500`) au lieu du jaune, pour ne pas la confondre avec « À nettoyer » (orange `warning`). Ajout des teintes 200 manquantes aux échelles de statut et du ton `info` au composant `Badge`.
+  - **Grille inchangée** : 2 colonnes sur téléphone, 5 sur ordinateur (`grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5`).
+  - **Aucun changement de logique** : seuls le rendu, les icônes et les couleurs changent (permissions, appels API et règles DEC-016 inchangés).
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §4.2, §13.3 ; complète DEC-017 et DESIGN.md §6.1.
 
 ---
 

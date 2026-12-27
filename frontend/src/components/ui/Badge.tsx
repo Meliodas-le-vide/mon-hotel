@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type BadgeTone = 'brand' | 'success' | 'warning' | 'error' | 'gray'
+export type BadgeTone = 'brand' | 'success' | 'warning' | 'error' | 'info' | 'gray'
 
 export type BadgeVariant = 'soft' | 'solid'
 
@@ -18,6 +18,7 @@ const SOFT: Record<BadgeTone, string> = {
   success: 'bg-success-50 text-success-700',
   warning: 'bg-warning-50 text-warning-700',
   error: 'bg-error-50 text-error-700',
+  info: 'bg-info-50 text-info-700',
   gray: 'bg-gray-100 text-gray-700',
 }
 
@@ -26,6 +27,7 @@ const SOLID: Record<BadgeTone, string> = {
   success: 'bg-success-600 text-white',
   warning: 'bg-warning-600 text-white',
   error: 'bg-error-600 text-white',
+  info: 'bg-info-600 text-white',
   gray: 'bg-gray-600 text-white',
 }
 
@@ -34,6 +36,7 @@ const DOT: Record<BadgeTone, string> = {
   success: 'bg-success-500',
   warning: 'bg-warning-500',
   error: 'bg-error-500',
+  info: 'bg-info-500',
   gray: 'bg-gray-400',
 }
 
