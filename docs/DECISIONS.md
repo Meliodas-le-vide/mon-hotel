@@ -26,6 +26,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-016 | Droits sur les chambres et règle de l'état « Occupée » | `rooms.manage` (admin, gérant), `rooms.status` (admin, gérant, réception) ; « Occupée » non manuel | Propriétaire du projet | 26/12/2026 |
 | DEC-017 | Écran des chambres : ergonomie mobile et parcours réception | Tuiles tactiles, état changé en deux clics sans confirmation supplémentaire, renommage masqué sans `rooms.manage` | Propriétaire du projet | 26/12/2026 |
 | DEC-018 | Écran des chambres : alignement sur la capture de référence | Tuiles teinte 200/50/700 (min 64 px), icônes 15 px, en-têtes avec icône « couches », légende à gauche + compteurs à droite, « Occupée » en bleu | Propriétaire du projet | 26/12/2026 |
+| DEC-019 | Écran des chambres : couleurs et icônes des états (corrige DEC-018) | Libre en bleu (`info`), Occupée en vert (`success`) ; balai et clé à molette ; bouton d'état courant coloré | Propriétaire du projet | 26/12/2026 |
 
 ---
 
@@ -226,6 +227,17 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
   - **Aucun changement de logique** : seuls le rendu, les icônes et les couleurs changent (permissions, appels API et règles DEC-016 inchangés).
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §4.2, §13.3 ; complète DEC-017 et DESIGN.md §6.1.
+
+## DEC-019 — Écran des chambres : couleurs et icônes des états (corrige DEC-018)
+
+- **Question :** quelles couleurs et quelles icônes pour les 4 états des chambres, et comment habiller le bouton de l'état courant dans la fenêtre d'une chambre ?
+- **Décision retenue :**
+  - **Couleurs (partout : tuiles, légende, badge « État actuel », bouton de l'état courant)** : **Libre = bleu (`info`)**, **Occupée = vert (`success`)**, **À nettoyer = orange (`warning`)**, **En maintenance = rouge (`error`)**. *Remplace, pour les couleurs, l'attribution de DEC-018 (Occupée bleue / Libre verte).*
+  - **Icônes** (15 px sur les tuiles, reprises de `_references/hotel-react` — `RoomStatusTile` et `IconBase`) : lit pour **Libre**, personnes pour **Occupée**, **balai** (`broom`) pour **À nettoyer** (remplace les étincelles), **clé à molette** (`wrench`) pour **En maintenance** (remplace la clé de porte `key`, qui prêtait à confusion). Tracés simples 24×24, épaisseur 1,8 : lisibles en 15 px ; `sparkles` est retirée du jeu d'icônes.
+  - **Fenêtre d'une chambre** : le bouton de l'état courant prend la **couleur de cet état** (variantes de `Button` `info`, `success`, `warning`, `error` : bordure teinte 500, fond teinte 50, texte teinte 700) au lieu du jaune foncé (`primary`).
+  - **Aucun changement de logique** : permissions, appels API et règles DEC-016 inchangés.
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Sections concernées :** §4.2, §13.3 ; corrige DEC-018, met à jour DESIGN.md §5.1, §5.5 et §6.1.
 
 ---
 

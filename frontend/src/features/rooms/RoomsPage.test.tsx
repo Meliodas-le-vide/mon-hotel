@@ -162,7 +162,17 @@ describe('RoomsPage', () => {
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(20)
 
     const occupeeTile = screen.getByRole('button', { name: 'Ouélé — Occupée' })
-    expect(occupeeTile).toHaveClass('border-info-200', 'bg-info-50', 'text-info-700', 'min-h-16')
+    expect(occupeeTile).toHaveClass(
+      'border-success-200',
+      'bg-success-50',
+      'text-success-700',
+      'min-h-16',
+    )
+    expect(screen.getByRole('button', { name: 'Daloa — Libre' })).toHaveClass(
+      'border-info-200',
+      'bg-info-50',
+      'text-info-700',
+    )
 
     const legend = screen.getByRole('list', { name: 'Légende des états' })
     expect(legend).toHaveTextContent('Libre')
@@ -170,6 +180,9 @@ describe('RoomsPage', () => {
     expect(legend).toHaveTextContent('À nettoyer')
     expect(legend).toHaveTextContent('En maintenance')
     expect(within(legend).getByText('Occupée').closest('li')?.querySelector('span')).toHaveClass(
+      'bg-success-500',
+    )
+    expect(within(legend).getByText('Libre').closest('li')?.querySelector('span')).toHaveClass(
       'bg-info-500',
     )
 
@@ -210,6 +223,11 @@ describe('RoomsPage', () => {
     expect(within(dialog).queryByText('Renommer la chambre')).not.toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: 'Occupée' })).not.toBeInTheDocument()
 
+    // Le bouton de l'état courant porte la couleur de cet état (DEC-019).
+    const currentLibre = within(dialog).getByRole('button', { name: 'Libre' })
+    expect(currentLibre).toBeDisabled()
+    expect(currentLibre).toHaveClass('border-info-500', 'bg-info-50', 'text-info-700')
+
     // Clic 2 : le bouton de l'état choisi, appliqué immédiatement.
     await userEvent.click(within(dialog).getByRole('button', { name: 'À nettoyer' }))
 
@@ -220,6 +238,11 @@ describe('RoomsPage', () => {
     expect(
       await screen.findByText('État de la chambre « Daloa » : À nettoyer.'),
     ).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'À nettoyer' })).toHaveClass(
+      'border-warning-500',
+      'bg-warning-50',
+      'text-warning-700',
+    )
 
     const counters = screen.getByRole('list', { name: 'Compteurs par état' })
     expect(counters).toHaveTextContent('Libres : 16')

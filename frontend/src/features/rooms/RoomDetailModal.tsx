@@ -155,7 +155,7 @@ export function RoomDetailModal({
               return (
                 <Button
                   key={status}
-                  variant={current ? 'primary' : 'secondary'}
+                  variant={current ? statusMeta.buttonVariant : 'secondary'}
                   icon={statusMeta.icon}
                   loading={statusBusy === status}
                   disabled={statusesLocked || current}

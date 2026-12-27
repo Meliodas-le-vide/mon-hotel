@@ -1,4 +1,5 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonVariant =
+  'primary' | 'secondary' | 'ghost' | 'danger' | 'info' | 'success' | 'warning' | 'error'
 
 export type ButtonSize = 'sm' | 'md'
 
@@ -15,6 +16,11 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'border-bordure bg-surface text-texte hover:bg-gray-50',
   ghost: 'border-transparent bg-transparent text-texte hover:bg-gray-100',
   danger: 'border-error-600 bg-error-600 text-white hover:bg-error-700',
+  // Variantes teintées selon l'état (DEC-019) : bordure 500, fond 50, texte 700.
+  info: 'border-info-500 bg-info-50 text-info-700 hover:bg-info-100',
+  success: 'border-success-500 bg-success-50 text-success-700 hover:bg-success-100',
+  warning: 'border-warning-500 bg-warning-50 text-warning-700 hover:bg-warning-100',
+  error: 'border-error-500 bg-error-50 text-error-700 hover:bg-error-100',
 }
 
 /**

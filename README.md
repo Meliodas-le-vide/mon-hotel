@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Lot 2 — chambres, états, paramètres : terminé le 26/12/2026** (backend et frontend : écran `/app/chambres` ; données réelles des chambres : DEC-015 ; droits et règle de l'état « Occupée » : DEC-016 ; ergonomie mobile et parcours réception : DEC-017 ; alignement visuel sur la capture de référence : DEC-018).
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Lot 2 — chambres, états, paramètres : terminé le 26/12/2026** (backend et frontend : écran `/app/chambres` ; données réelles des chambres : DEC-015 ; droits et règle de l'état « Occupée » : DEC-016 ; ergonomie mobile et parcours réception : DEC-017 ; alignement visuel sur la capture de référence : DEC-018 ; couleurs et icônes des états : DEC-019).
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Le **lot 2** est en place de bout en bout : les 20 chambres réelles (noms uniqu
 | Document | Contenu |
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-018) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-019) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system validé et implémenté : palette jaune foncé + gris, composants, écrans |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
