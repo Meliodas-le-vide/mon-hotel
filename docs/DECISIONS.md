@@ -27,6 +27,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-017 | Écran des chambres : ergonomie mobile et parcours réception | Tuiles tactiles, état changé en deux clics sans confirmation supplémentaire, renommage masqué sans `rooms.manage` | Propriétaire du projet | 26/12/2026 |
 | DEC-018 | Écran des chambres : alignement sur la capture de référence | Tuiles teinte 200/50/700 (min 64 px), icônes 15 px, en-têtes avec icône « couches », légende à gauche + compteurs à droite, « Occupée » en bleu | Propriétaire du projet | 26/12/2026 |
 | DEC-019 | Écran des chambres : couleurs et icônes des états (corrige DEC-018) | Libre en bleu (`info`), Occupée en vert (`success`) ; balai et clé à molette ; bouton d'état courant coloré | Propriétaire du projet | 26/12/2026 |
+| DEC-020 | Thème clair / sombre, en-tête du SPA et règle d'inspiration de la référence | Bouton soleil/lune mémorisé, en-tête de la référence sans « View site », langue ni notifications, règle dans `.clinerules/projet.md` | Propriétaire du projet | 27/12/2026 |
 
 ---
 
@@ -238,6 +239,17 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
   - **Aucun changement de logique** : permissions, appels API et règles DEC-016 inchangés.
 - **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
 - **Sections concernées :** §4.2, §13.3 ; corrige DEC-018, met à jour DESIGN.md §5.1, §5.5 et §6.1.
+
+## DEC-020 — Thème clair / sombre, en-tête du SPA et règle d'inspiration de la référence (évolutions d'interface après le lot 2)
+
+- **Question :** comment ajouter un thème sombre et aligner l'en-tête sur la référence `hotel-react`, sans reprendre ses stores, ses données ni sa logique, tout en gardant nos couleurs ?
+- **Décision retenue :**
+  - **Mode sombre** (remplace le « thème clair uniquement » de DEC-011 et DESIGN.md §3) : bouton **soleil / lune** dans l'en-tête, à droite avant le menu utilisateur ; **choix mémorisé** dans le navigateur (`localStorage`, clé `mon-hotel-theme`) ; thème **clair par défaut**. La classe `dark` est posée sur `<html>` ; les jetons sombres sont déclarés dans `frontend/src/styles/app.css` (surcharges hors couche des variables `@theme` + variante Tailwind `dark` en classe) : `fond #101828`, `surface #1a2231`, `bordure #1f2937`, `texte #d0d5dd`, `titre #f9fafb`, texte atténué `#98a2b3`, `primaire` conservé (`#7e5a05`, survol `#9c7108`), teintes d'état 50/100/200 assombries et textes 700 éclaircis, `gray-900` noir pour les overlays, ombres renforcées. Aucun composant n'est dupliqué : les jetons sémantiques suffisent, quelques cas littéraux utilisent la variante `dark:`.
+  - **En-tête** aligné sur la référence : barre collante, boutons menu et titre d'écran à gauche ; à droite le bouton de thème rond (40 px, bordé) puis le menu utilisateur (nom, rôle, avatar à initiales, chevron). **Sans** « View site », **sans** sélecteur de langue, **sans** notifications ; **pas de recherche globale** (aucune fonctionnalité correspondante : pas d'élément factice, §4.2).
+  - **Règle de travail frontend** : pour tout écran, ouvrir et lire `_references/hotel-react` avant de créer l'écran, s'inspirer de sa structure sans reprendre ses stores, ses données ni sa logique, et conserver nos couleurs — consignée dans `.clinerules/projet.md`.
+  - **Portée de cette étape :** appliquée à tous les écrans existants (jetons sombres + ajustements littéraux : erreurs `dark:text-error-700`, lien d'accueil `dark:text-brand-300`, fond de connexion `via-surface`, survol du bouton danger `dark:hover:bg-error-500`). Les refontes « Clients en cartes » et « Mon profil » seront traitées dans une étape ultérieure.
+- **Validée par :** propriétaire du projet — **Date :** 27/12/2026 (après clôture et étiquetage `lot-2`).
+- **Sections concernées :** §4.1, §4.2, §13.3 ; remplace « thème clair uniquement » (DEC-011, DESIGN.md §3) et met à jour DESIGN.md §4.1, §5.5 et §8.
 
 ---
 

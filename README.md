@@ -24,14 +24,16 @@ Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture
 
 Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon mot de passe, état du système).
 
-Le **lot 2** est en place de bout en bout : les 20 chambres réelles (noms uniques, 2 catégories de 10 : « En bas » / « En haut »), la grille tarifaire du §5.3 par catégorie, les états Libre / Occupée / À nettoyer / En maintenance, les permissions `rooms.view`, `rooms.manage` et `rooms.status`, l'audit des modifications, et l'écran **Chambres** (`/app/chambres`) : plan des chambres en deux sections, pensé pour téléphone et tablette ; la réception change l'état en deux clics sans pouvoir renommer une chambre, et l'état « Occupée » n'est jamais choisi à la main (DEC-016, DEC-017). Les lots 3 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+Le **lot 2** est en place de bout en bout : les 20 chambres réelles (noms uniques, 2 catégories de 10 : « En bas » / « En haut »), la grille tarifaire du §5.3 par catégorie, les états Libre / Occupée / À nettoyer / En maintenance, les permissions `rooms.view`, `rooms.manage` et `rooms.status`, l'audit des modifications, et l'écran **Chambres** (`/app/chambres`) : plan des chambres en deux sections, pensé pour téléphone et tablette ; la réception change l'état en deux clics sans pouvoir renommer une chambre, et l'état « Occupée » n'est jamais choisi à la main (DEC-016, DEC-017).
+
+Après validation du lot 2 (tag `lot-2`) : **thème clair / sombre** mémorisé (bouton soleil/lune dans l'en-tête) et en-tête aligné sur la référence `hotel-react` (DEC-020). Les refontes « Clients en cartes » et « Mon profil », puis le lot 3 (clients et réservations), suivent l'ordre prévu au §20 du cahier des charges.
 
 ## Documentation
 
 | Document | Contenu |
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-019) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-020) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system validé et implémenté : palette jaune foncé + gris, composants, écrans |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
@@ -99,7 +101,7 @@ La procédure d'installation complète du poste (MySQL, `.env`, dépannage) est 
 
 ## Frontend — démarrage local (lots 0, 1 et 2)
 
-Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Elle propose l'écran de connexion et l'espace interne (8 écrans) : Accueil, **Chambres** (lot 2 : plan des chambres en deux sections, états et tarifs par catégorie), Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système — chacun filtré par les permissions du rôle (design : `docs/DESIGN.md`).
+Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Elle propose l'écran de connexion et l'espace interne (8 écrans) : Accueil, **Chambres** (lot 2 : plan des chambres en deux sections, états et tarifs par catégorie), Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système — chacun filtré par les permissions du rôle (design : `docs/DESIGN.md`). Le **thème clair / sombre** se bascule avec le bouton soleil/lune de l'en-tête et le choix est mémorisé dans le navigateur (DEC-020).
 
 **Prérequis** : Node.js 26 (`.nvmrc` et champ `engines` du `package.json` — DEC-003) et le backend démarré sur `http://localhost:8000`.
 
@@ -127,12 +129,12 @@ Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, Tail
 
 ## Qualité et tests
 
-| Périmètre | Commande | Résultat (fin du lot 2) |
+| Périmètre | Commande | Résultat (lot 2 + évolutions d'interface) |
 | --- | --- | --- |
 | Tests backend | `& $php artisan test` | 69 tests, 498 assertions |
 | Style backend | `& $php $composer lint` | Pint conforme |
 | Analyse backend | `& $php $composer analyse` | PHPStan niveau 5 : 0 erreur |
-| Frontend (tout) | `npm run check` | Prettier, ESLint, 42 tests, build : OK |
+| Frontend (tout) | `npm run check` | Prettier, ESLint, 45 tests, build : OK |
 
 Le détail des scénarios et les résultats observés sont dans [`docs/RECETTE.md`](docs/RECETTE.md) ; l'état d'avancement est suivi dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 

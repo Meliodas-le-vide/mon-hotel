@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { APP_NAME } from '../../app/config'
 import { useAuth } from '../../features/auth/authContext'
+import { ThemeToggle } from '../../features/theme/ThemeToggle'
 import { AppSidebar } from './AppSidebar'
 import { Avatar } from '../ui/Avatar'
 import { IconBase } from '../ui/IconBase'
@@ -102,53 +103,57 @@ export function AppLayout() {
               </span>
             </div>
 
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((value) => !value)}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50"
-              >
-                <span className="hidden text-right lg:block">
-                  <span className="block text-sm font-medium text-titre">{user?.name}</span>
-                  <span className="block text-xs text-texte-attenue">{roleLabel}</span>
-                </span>
-                <Avatar name={user?.name ?? '?'} />
-                <IconBase name="chevron-down" size={16} className="text-texte-attenue" />
-              </button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
 
-              {menuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 z-40 mt-2 w-60 rounded-xl border border-bordure bg-surface shadow-theme-lg"
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((value) => !value)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50"
                 >
-                  <div className="border-b border-bordure px-4 py-3">
-                    <p className="text-sm font-medium text-titre">{user?.name}</p>
-                    <p className="text-xs text-texte-attenue">{user?.username}</p>
+                  <span className="hidden text-right lg:block">
+                    <span className="block text-sm font-medium text-titre">{user?.name}</span>
+                    <span className="block text-xs text-texte-attenue">{roleLabel}</span>
+                  </span>
+                  <Avatar name={user?.name ?? '?'} />
+                  <IconBase name="chevron-down" size={16} className="text-texte-attenue" />
+                </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-40 mt-2 w-60 rounded-xl border border-bordure bg-surface shadow-theme-lg"
+                  >
+                    <div className="border-b border-bordure px-4 py-3">
+                      <p className="text-sm font-medium text-titre">{user?.name}</p>
+                      <p className="text-xs text-texte-attenue">{user?.username}</p>
+                    </div>
+                    <div className="py-1">
+                      <Link
+                        to="/app/mot-de-passe"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-texte hover:bg-gray-50"
+                      >
+                        <IconBase name="key" size={16} /> Mon mot de passe
+                      </Link>
+                    </div>
+                    <div className="border-t border-bordure py-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2 px-4 py-2 text-sm text-error-600 hover:bg-error-50 dark:text-error-700"
+                      >
+                        <IconBase name="logout" size={16} /> Déconnexion
+                      </button>
+                    </div>
                   </div>
-                  <div className="py-1">
-                    <Link
-                      to="/app/mot-de-passe"
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-texte hover:bg-gray-50"
-                    >
-                      <IconBase name="key" size={16} /> Mon mot de passe
-                    </Link>
-                  </div>
-                  <div className="border-t border-bordure py-1">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-error-600 hover:bg-error-50"
-                    >
-                      <IconBase name="logout" size={16} /> Déconnexion
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </header>

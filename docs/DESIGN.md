@@ -99,7 +99,7 @@ Les jetons actuels du lot 0 (`fond`, `surface`, `texte`, `texte-attenue`, `bordu
 - **Rayons** : `rounded-lg` (8 px) pour champs et boutons, `rounded-xl` (12 px) pour éléments internes, `rounded-2xl` (16 px) pour cartes, modales et tuiles du plan, `rounded-full` pour badges, avatars et pastilles.
 - **Ombres** (reprises de la référence) : `shadow-theme-xs` (éléments plats), `shadow-theme-sm` (cartes), `shadow-theme-md` (survol de tuile, bouton d'identité), `shadow-theme-lg` (menus déroulants), `shadow-theme-xl` (modales).
 - **Espacements** : grille de 4 px (échelle Tailwind) ; padding de carte `p-5`/`p-6` ; gouttières de grille `gap-3` à `gap-6`.
-- **Thème** : **clair uniquement** au lot 1 (décision DEC-011). Les jetons sont nommés de façon à permettre un thème sombre ultérieur sans refonte.
+- **Thème** : **clair / sombre** depuis DEC-020 (remplace « clair uniquement », DEC-011). Le bouton soleil/lune de l'en-tête bascule la classe `dark` sur `<html>` et le choix est mémorisé dans le navigateur (`localStorage`, clé `mon-hotel-theme`, clair par défaut). Les composants gardent nos jetons ; `app.css` surcharge en mode sombre : `fond #101828`, `surface #1a2231`, `bordure #1f2937`, `bordure-subtile #1d2939`, `texte #d0d5dd`, `titre #f9fafb`, `texte-attenue #98a2b3`, `primaire #7e5a05` (survol `#9c7108`), `primaire-clair rgba(184, 134, 11, 0.18)`, `focus #e0ba4f` ; teintes `brand` claires assombries (`brand-800 #f6e7b4`) ; gris réadapté pour les fonds et textes (`gray-50 #1f2937`, `gray-100 #283548`, `gray-600 #d0d5dd`, `gray-900` noir pour les overlays) ; statuts : fonds 50/100/200 assombris et textes 700 éclaircis (ex. `success-700 #6ce9a6`, `warning-700 #fec84b`, `error-700 #fda29b`, `info-700 #7cd4fd`) ; ombres renforcées. Quelques cas littéraux utilisent la variante `dark:` (`text-error-600 dark:text-error-700`, `dark:hover:bg-error-500`).
 
 ## 4. Mise en page (inspirée de la référence)
 
@@ -107,7 +107,7 @@ Les jetons actuels du lot 0 (`fond`, `surface`, `texte`, `texte-attenue`, `bordu
 
 ```text
 ┌────────────────┬──────────────────────────────────────────────┐
-│  Barre         │  En-tête collant : ☰  Titre d'écran  Utilisateur ▾ │
+│  Barre         │  En-tête collant : ☰  Titre d'écran  ☾/☀  Utilisateur ▾ │
 │  latérale      ├──────────────────────────────────────────────┤
 │  280 px        │                                              │
 │  (90 px        │   Contenu : max-w-screen-2xl, p-4 md:p-6     │
@@ -120,7 +120,7 @@ Les jetons actuels du lot 0 (`fond`, `surface`, `texte`, `texte-attenue`, `bordu
 
 - **Barre latérale** : fond `surface`, bordure droite `bordure`. En-tête : icône d'identité **provisoire** (cloche dans un carré `rounded-lg` `bg-primaire` texte blanc) + « KLANMAN Hôtel ». Groupes de navigation avec libellé de section en majuscules `gray-500` (11 px). Élément de navigation : `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium`, icône 20 px ; **inactif** : texte `gray-600`, survol fond `brand-50` texte `brand-800` ; **actif** : fond `brand-50`, texte `brand-800`, `font-semibold`. Pied : bouton « Déconnexion ».
 - **Repli et mobile** : bouton de repli (90 px, icônes seules) sur grand écran ; sous `lg`, la barre devient un tiroir avec overlay `gray-900/50` et fermeture au clic sur l'overlay.
-- **En-tête** : fond `surface`, bordure basse `bordure`, hauteur ~64 px, collant. Contenu : bouton menu (40×40 px), titre de l'écran, zone utilisateur à droite (nom + rôle, avatar rond à initiales `bg-primaire` texte blanc) ouvrant un menu : **« Mon mot de passe »**, **« Déconnexion »** (élément en `error-600`). La recherche globale et les notifications de la référence ne sont **pas** reprises au lot 1.
+- **En-tête** (DEC-020, inspiré de l'en-tête de la référence) : fond `surface`, bordure basse `bordure`, hauteur ~64 px, collant. À gauche : boutons menu (40×40 px) et titre de l'écran. À droite : bouton de thème rond (40×40 px, bordé, fond `surface`, texte `texte-attenue`) avec icône lune en thème clair et soleil en thème sombre (`aria-label` « Passer en mode sombre » / « Passer en mode clair »), puis le menu utilisateur (nom + rôle masqués sous `lg`, avatar rond à initiales `bg-primaire` texte blanc, chevron) ouvrant **« Mon mot de passe »** et **« Déconnexion »** (élément en `error-600`, `dark:text-error-700`). **Non repris** : « View site », sélecteur de langue, notifications et recherche globale (aucune fonctionnalité correspondante : pas d'entrée morte).
 - **Contenu** : fond `fond`, largeur max `max-w-screen-2xl`, marges `p-4 md:p-6 2xl:p-10`. Chaque écran commence par un `PageHeader` (titre + actions éventuelles).
 - **Pied de page** : texte `gray-500` 12 px : « KLANMAN Hôtel — logiciel interne de gestion ».
 
@@ -181,7 +181,7 @@ Les composants vivront dans `frontend/src/components/ui/` (génériques) et `fro
 ### 5.5 Icônes
 
 - `IconBase` : SVG 24×24, `fill="none"`, `stroke="currentColor"`, épaisseur 1,8, tailles 12 à 26 px, comme la référence — **jeu d'icônes interne**, sans dépendance externe.
-- Icônes nécessaires au lot 1 : `menu`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `logout`, `log-in`, `user`, `users`, `shield`, `shield-check`, `lock`, `eye`, `eye-off`, `key`, `check`, `plus`, `edit`, `trash`, `search`, `filter`, `refresh-cw`, `info`, `clock`, `file-text`, `settings`, `concierge-bell` (icône provisoire de l'établissement). Icônes ajoutées au lot 2 : `layout-grid`, `bed`, `broom` (balai), `wrench` (clé à molette), `layers` (en-têtes de catégorie), `tag` (tarifs). Les autres icônes ne seront ajoutées qu'à l'usage.
+- Icônes nécessaires au lot 1 : `menu`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `logout`, `log-in`, `user`, `users`, `shield`, `shield-check`, `lock`, `eye`, `eye-off`, `key`, `check`, `plus`, `edit`, `trash`, `search`, `filter`, `refresh-cw`, `info`, `clock`, `file-text`, `settings`, `concierge-bell` (icône provisoire de l'établissement). Icônes ajoutées au lot 2 : `layout-grid`, `bed`, `broom` (balai), `wrench` (clé à molette), `layers` (en-têtes de catégorie), `tag` (tarifs). Icônes ajoutées avec le thème (DEC-020) : `sun`, `moon`. Les autres icônes ne seront ajoutées qu'à l'usage.
 
 ## 6. Patterns d'écran (inspirés de la référence)
 
@@ -236,7 +236,7 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 
 ## 8. Limites et éléments non repris de la référence
 
-- Pas de mode sombre, pas de sélecteur de langue, pas de notifications, pas de recherche globale au lot 1.
+- Pas de sélecteur de langue, pas de notifications, pas de recherche globale (le **mode sombre** est disponible depuis DEC-020 : bouton soleil/lune dans l'en-tête, choix mémorisé).
 - Pas de page publique de réservation, pas de PWA, pas de graphiques.
 - Pas de stores Zustand ni de données fictives importées : les données viennent uniquement de l'API Laravel.
 - Les composants listés ci-dessus qui ne servent pas encore (`KpiCard`, `Drawer`) ne seront créés qu'au lot où ils sont utilisés, conformément à la règle « pas de fichiers vides » (§14.3) — le présent document fixe leur apparence pour éviter toute dérive. Les tuiles du plan des chambres ont été créées au lot 2 (`RoomStatusTile`).

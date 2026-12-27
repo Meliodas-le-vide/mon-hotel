@@ -12,7 +12,7 @@ type AuthShellProps = {
 /** Gabarit de l'écran de connexion (DESIGN.md §4.2). */
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-50 via-white to-brand-100 px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-50 via-surface to-brand-100 px-4 py-10">
       <div
         aria-hidden="true"
         className="absolute -top-32 -right-32 -z-10 h-96 w-96 rounded-full bg-brand-200/40 blur-3xl"

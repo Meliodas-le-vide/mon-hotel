@@ -121,10 +121,7 @@ export function HomePage() {
               <Badge tone="success" dot>
                 API joignable
               </Badge>
-              <p className="text-texte-attenue">
-                Application :{' '}
-                <span className="font-medium text-texte">{state.data.application}</span>
-              </p>
+              <p className="text-texte-attenue">Application : {'KLAMMAN HÔTEL '}</p>
             </div>
           )}
         </Card>
@@ -144,7 +141,7 @@ export function HomePage() {
                     to={shortcut.to}
                     className="block rounded-lg border border-bordure p-3 hover:bg-gray-50"
                   >
-                    <span className="block text-sm font-semibold text-primaire">
+                    <span className="block text-sm font-semibold text-primaire dark:text-brand-300">
                       {shortcut.label}
                     </span>
                     <span className="block text-xs text-texte-attenue">{shortcut.description}</span>

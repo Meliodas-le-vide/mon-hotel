@@ -17,7 +17,7 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 
 Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
-## Résultats des vérifications au 26/12/2026 (lot 2 terminé)
+## Résultats des vérifications au 27/12/2026 (lot 2 terminé, évolutions d'interface en cours)
 
 | Vérification | Résultat |
 | --- | --- |
@@ -26,13 +26,14 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | Analyse backend (PHPStan niveau 5) | 0 erreur |
 | Format frontend (Prettier) | conforme |
 | Lint frontend (ESLint 10) | 0 erreur |
-| Tests frontend (Vitest + RTL) | **42 tests réussis (12 fichiers)** (35 lot 1 + 7 lot 2) |
-| Build frontend (`tsc -b` + `vite build`) | OK, 149 modules (police Outfit locale incluse) |
+| Tests frontend (Vitest + RTL) | **45 tests réussis (13 fichiers)** (35 lot 1 + 7 lot 2 + 3 thème/en-tête) |
+| Build frontend (`tsc -b` + `vite build`) | OK, 152 modules (police Outfit locale incluse) |
 | Démonstration de fin de lot 0 | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
 | Démonstration backend lot 1 | 10 scénarios conformes (L1-01 à L1-10), voir [`RECETTE.md`](RECETTE.md) §5 |
 | Démonstration backend lot 2 | 8 scénarios conformes (L2-01 à L2-08), voir [`RECETTE.md`](RECETTE.md) §7 |
 | Démonstration frontend lot 1 | 8 scénarios d'intégration conformes (L1-15 à L1-22), voir [`RECETTE.md`](RECETTE.md) §6 |
 | Démonstration frontend lot 2 | 8 scénarios conformes (L2-09 à L2-16), voir [`RECETTE.md`](RECETTE.md) §7 |
+| Démonstration interface après lot 2 (DEC-020) | 3 scénarios conformes (L2-17 à L2-19), voir [`RECETTE.md`](RECETTE.md) §7.2 |
 
 ## Décisions prises
 
@@ -57,6 +58,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-017 | Écran des chambres : ergonomie mobile et parcours réception (deux clics, renommage masqué sans `rooms.manage`) | 26/12/2026 |
 | DEC-018 | Écran des chambres : alignement sur la capture de référence (tuiles 200/50/700 min 64 px, icônes 15 px, en-têtes, synthèse, « Occupée » en bleu) | 26/12/2026 |
 | DEC-019 | Écran des chambres : couleurs et icônes des états (Libre bleu, Occupée vert, balai, clé à molette, bouton d'état courant coloré) — corrige DEC-018 | 26/12/2026 |
+| DEC-020 | Thème clair / sombre mémorisé (soleil/lune), en-tête aligné sur la référence, règle d'inspiration frontend dans `.clinerules/projet.md` | 27/12/2026 |
 
 ## Questions ouvertes
 
@@ -107,6 +109,17 @@ Questions utiles pour la suite : **Q15** (nombre de comptes utilisateurs et empl
   - tests : 7 nouveaux tests Vitest/RTL (42 au total, 12 fichiers), Prettier, ESLint et build (149 modules) au vert, démonstration L2-09 à L2-16 conforme ([`RECETTE.md`](RECETTE.md) §7).
 - **Hors périmètre du lot 2** : réservations (lot 3), moteur tarifaire et bascule automatique (lot 4), disponibilité calculée à partir des séjours (lots 3–4), plages horaires « Repos »/« Nuit » (Q02, Q03 toujours ouvertes).
 
+## Évolutions d'interface après la validation du lot 2 (en cours)
+
+Demandes du propriétaire (27/12/2026), sans nouvelle fonctionnalité métier, tracées par **DEC-020** après création du tag `lot-2`.
+
+- **Fait — points 1 et 2 (DEC-020)** :
+  - thème **clair / sombre** : bouton soleil/lune dans l'en-tête, choix mémorisé (`localStorage`, clé `mon-hotel-theme`, clair par défaut) ; classe `dark` sur `<html>` ; jetons sombres dans `frontend/src/styles/app.css` (surcharges `.dark` + variante `dark:` en classe), appliqués à tous les écrans existants ;
+  - **en-tête** aligné sur la référence : titre d'écran à gauche, bouton de thème rond et menu utilisateur à droite ; sans « View site », langue ni notifications ; pas de recherche globale ;
+  - règle « s'inspirer de `_references/hotel-react` sans reprendre stores, données ni logique, garder nos couleurs » ajoutée dans `.clinerules/projet.md` ;
+  - tests : 3 nouveaux tests Vitest/RTL (45 au total, 13 fichiers), Prettier, ESLint et build (152 modules) au vert, démonstration L2-17 à L2-20 conforme ([`RECETTE.md`](RECETTE.md) §7.2).
+- **À venir (après avis du propriétaire)** : clients en cartes (initiales, nom, téléphone, nombre de réservations, pagination, sans niveaux Gold/Silver) ; « Mon mot de passe » devient « Mon profil » (sans photo ni notifications, rôle non modifiable par l'utilisateur) ; puis lot 3 (clients et réservations).
+
 ## Tag `lot-0` (créé)
 
 ```powershell
@@ -116,3 +129,13 @@ git push origin lot-0
 ```
 
 Exécuté le 26/12/2026 après vérification : frontend 16 tests + build, backend 7 tests / 26 assertions, Pint et PHPStan sans erreur.
+
+## Tag `lot-2` (créé)
+
+```powershell
+Set-Location C:\laragon\www\mon-hotel
+git tag -a lot-2 a18ccaf -m "Lot 2 - chambres, etats, parametres"
+git push origin lot-2
+```
+
+Exécuté le 27/12/2026 après validation du lot 2 par le propriétaire : tag annoté sur le commit de clôture `a18ccaf` (backend `790b760`, frontend `5e9884f`, correctifs d'alignement `c0383f5` et `a18ccaf`), poussé sur `origin`.

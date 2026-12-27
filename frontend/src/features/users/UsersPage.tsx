@@ -189,7 +189,7 @@ export function UsersPage() {
               variant="ghost"
               size="sm"
               aria-label={`Désactiver le compte ${user.username}`}
-              className="text-error-600"
+              className="text-error-600 dark:text-error-700"
               onClick={() => {
                 setConfirmError(null)
                 setConfirm({ user, action: 'deactivate' })

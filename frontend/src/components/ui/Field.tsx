@@ -23,7 +23,7 @@ export function Field({
       <label htmlFor={htmlFor} className="text-sm font-medium text-titre">
         {label}
         {required && (
-          <span className="text-error-600" aria-hidden="true">
+          <span className="text-error-600 dark:text-error-700" aria-hidden="true">
             {' '}
             *
           </span>
@@ -32,7 +32,7 @@ export function Field({
       {children}
       {hint !== undefined && <p className="text-xs text-texte-attenue">{hint}</p>}
       {error !== null && error !== '' && (
-        <p id={`${htmlFor}-error`} className="text-sm text-error-600">
+        <p id={`${htmlFor}-error`} className="text-sm text-error-600 dark:text-error-700">
           {error}
         </p>
       )}

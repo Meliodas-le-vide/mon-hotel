@@ -175,3 +175,14 @@ Détail des 7 nouveaux tests frontend (`frontend/src/features/rooms/RoomsPage.te
 
 Vérification visuelle conseillée : ouvrir <http://localhost:5173/app/chambres> avec un compte de démonstration réception ou gérant (mots de passe lus dans votre `backend/.env`), réduire la fenêtre à la largeur d'un téléphone (2 colonnes de tuiles) puis passer en tablette (3–4 colonnes).
 
+### 7.2 Évolutions d'interface après le lot 2 — thème et en-tête (DEC-020, 27/12/2026)
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L2-17 | Mode sombre | Cliquer le bouton lune de l'en-tête | Classe `dark` sur `<html>`, icône soleil, choix mémorisé (`mon-hotel-theme` = `dark`) | Bouton « Passer en mode clair », classe `dark` posée, `localStorage` = `dark` ; retour clair = `light` (test) | Conforme (test) |
+| L2-18 | Choix mémorisé | Recharger avec `mon-hotel-theme` = `dark` | Thème sombre appliqué au chargement | Bouton « Passer en mode clair » et classe `dark` présents (test) | Conforme (test) |
+| L2-19 | En-tête | Ouvrir un écran interne | Menu, titre, bouton thème, menu utilisateur ; aucun « View site », langue, notification ni recherche | En-tête conforme, éléments exclus absents (test) | Conforme (test) |
+| L2-20 | Qualité | `npm run check` | Prettier, ESLint, tests, build au vert | **45 tests réussis (13 fichiers)**, build 152 modules | Conforme |
+
+Vérification visuelle conseillée : sur n'importe quel écran, cliquer le bouton lune dans l'en-tête (le fond passe en sombre, l'icône devient un soleil), recharger la page (le choix est conservé), puis revenir au thème clair.
+

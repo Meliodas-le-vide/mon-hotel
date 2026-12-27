@@ -173,7 +173,7 @@ export function UserFormModal({ user, roles, onClose, onSaved }: UserFormModalPr
             ))}
           </div>
           {errors.roles !== undefined && (
-            <p className="mt-1 text-sm text-error-600">{errors.roles}</p>
+            <p className="mt-1 text-sm text-error-600 dark:text-error-700">{errors.roles}</p>
           )}
         </fieldset>
 

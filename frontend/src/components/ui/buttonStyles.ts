@@ -15,7 +15,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'border-primaire bg-primaire text-white hover:bg-primaire-survol',
   secondary: 'border-bordure bg-surface text-texte hover:bg-gray-50',
   ghost: 'border-transparent bg-transparent text-texte hover:bg-gray-100',
-  danger: 'border-error-600 bg-error-600 text-white hover:bg-error-700',
+  danger: 'border-error-600 bg-error-600 text-white hover:bg-error-700 dark:hover:bg-error-500',
   // Variantes teintées selon l'état (DEC-019) : bordure 500, fond 50, texte 700.
   info: 'border-info-500 bg-info-50 text-info-700 hover:bg-info-100',
   success: 'border-success-500 bg-success-50 text-success-700 hover:bg-success-100',
