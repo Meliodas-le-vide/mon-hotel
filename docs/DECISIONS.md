@@ -1,4 +1,4 @@
-# Journal des décisions — Projet Mon Hôtel (KLANMAN Hôtel)
+# Journal des décisions — Projet Mon Hôtel (KLAMMAN Hôtel)
 
 **Référence fonctionnelle :** [`Cahier_des_charges_Hotel_V1_2.md`](Cahier_des_charges_Hotel_V1_2.md) — version 1.2 du 26/12/2026.
 
@@ -13,7 +13,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-003 | Version de Node.js | Node 26, repli Node 22 si incompatibilité | Propriétaire du projet | 26/12/2026 |
 | DEC-004 | Organisation du dépôt | Monorepo `backend/` + `frontend/` + `docs/` | Propriétaire du projet | 26/12/2026 |
 | DEC-005 | Authentification SPA et accès local à l'API | Sanctum configuré dès le lot 0 + proxy Vite | Propriétaire du projet | 26/12/2026 |
-| DEC-006 | Nom affiché de l'établissement | « KLANMAN Hôtel » (provisoire) | Propriétaire du projet | 26/12/2026 |
+| DEC-006 | Nom affiché de l'établissement | « KLAMMAN Hôtel » — nom officiel confirmé le 27/12/2026 (Q19 close) | Propriétaire du projet | 26/12/2026 |
 | DEC-007 | Organisation Git | `main`, un commit par étape, branche par lot, tag `lot-0` | Propriétaire du projet | 26/12/2026 |
 | DEC-008 | Périmètre du lot 0 | Socle technique + Sanctum/CORS configurés, sans route de login ni table métier | Propriétaire du projet | 26/12/2026 |
 | DEC-009 | Bar : aucune imputation sur chambre | Interdiction absolue pour tous les profils (RG018) — cahier des charges corrigé | Propriétaire du projet | 26/12/2026 |
@@ -28,6 +28,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-018 | Écran des chambres : alignement sur la capture de référence | Tuiles teinte 200/50/700 (min 64 px), icônes 15 px, en-têtes avec icône « couches », légende à gauche + compteurs à droite, « Occupée » en bleu | Propriétaire du projet | 26/12/2026 |
 | DEC-019 | Écran des chambres : couleurs et icônes des états (corrige DEC-018) | Libre en bleu (`info`), Occupée en vert (`success`) ; balai et clé à molette ; bouton d'état courant coloré | Propriétaire du projet | 26/12/2026 |
 | DEC-020 | Thème clair / sombre, en-tête du SPA et règle d'inspiration de la référence | Bouton soleil/lune mémorisé, en-tête de la référence sans « View site », langue ni notifications, règle dans `.clinerules/projet.md` | Propriétaire du projet | 27/12/2026 |
+| DEC-021 | Lot 3 : clients, réservations, disponibilité et « Mon profil » | Une réservation = une chambre ; statuts, annulation sans frais, non-présentation manuelle ; Nuit 22h→12h ; montant estimé Nuit seulement ; maintenance ; API profil ; Q04/Q05/Q06/Q19 closes | Propriétaire du projet | 27/12/2026 |
 
 ---
 
@@ -75,8 +76,9 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 
 - **Question :** Quel nom afficher dans l'application (Q19) ?
 - **Options étudiées :** attendre la réponse à Q19 ; utiliser le nom provisoire du cahier des charges.
-- **Décision retenue :** « KLANMAN Hôtel » à titre **provisoire** (`APP_NAME`). La question Q19 reste ouverte.
-- **Validée par :** propriétaire du projet — **Date :** 26/12/2026.
+- **Décision retenue :** « KLAMMAN Hôtel » (`APP_NAME`).
+- **Précision du 27/12/2026 :** le propriétaire a confirmé le nom officiel **« KLAMMAN Hôtel »** (orthographe corrigée : « KLANMAN » remplacé partout — `APP_NAME` et `VITE_APP_NAME` des `.env` et `.env.example`, textes du SPA, documentation). **Q19 est close.**
+- **Validée par :** propriétaire du projet — **Date :** 26/12/2026 (précision du 27/12/2026).
 - **Sections concernées :** en-tête du cahier des charges, §24 (Q19).
 
 ## DEC-007 — Organisation Git
@@ -251,6 +253,28 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 - **Validée par :** propriétaire du projet — **Date :** 27/12/2026 (après clôture et étiquetage `lot-2`).
 - **Sections concernées :** §4.1, §4.2, §13.3 ; remplace « thème clair uniquement » (DEC-011, DESIGN.md §3) et met à jour DESIGN.md §4.1, §5.5 et §8.
 
+## DEC-021 — Lot 3 : clients, réservations, disponibilité et « Mon profil » (réponses du propriétaire)
+
+- **Contexte :** réponses du propriétaire du projet (27/12/2026) aux questions bloquantes du plan du lot 3 (§5.4, §5.5, §24 Q04/Q05/Q06), complétées par les règles demandées (maintenance, montant estimé, nom officiel).
+- **Réponses validées :**
+  1. **Une réservation = une chambre** (`reservations.room_id`) ; plusieurs chambres = plusieurs réservations. **Q04 est close.**
+  2. **Statuts** : `confirmee` dès la création (elle bloque la chambre immédiatement), `arrivee` (posé au lot 4), `annulee`, `non_presentee` ; pas de statut « en attente ».
+  3. **Annulation (Q05) et non-présentation (Q06)** : annulation possible **sans frais**, à tout moment avant l'arrivée, par les porteurs de `reservations.manage` (admin, gérant, réception), motif facultatif, ligne conservée avec auteur, date et motif (H06, aucune suppression) ; **non-présentation marquée à la main** par la réception (aucune automatisation). **Q05 et Q06 sont closes.**
+  4. **Modification** (client, chambre, dates/heures, notes) autorisée tant que la réservation est `confirmee`, avec **re-contrôle de disponibilité** et audit.
+  5. **Date et heure obligatoires** ; pour la **Nuit**, le SPA proposera **22h → 12h le lendemain** (heures modifiables pour les réservations de quelques heures). L'arrivée ne peut pas être dans le passé et le départ doit être strictement postérieur à l'arrivée.
+  6. **Montant estimé indicatif** : calculé **uniquement pour la formule Nuit** (arrivée 22:00, départ 12:00 à partir du lendemain) = tarif Nuit de la catégorie × nombre de nuits ; sinon `estimated_amount` reste nul et l'écran affichera « à calculer » (le moteur tarifaire du lot 4 remplacera cette règle).
+  7. **Fiche client** : nom (`last_name`) et téléphone obligatoires ; prénom, e-mail, adresse, pièce d'identité (type et numéro) et notes facultatifs ; pas d'unicité sur nom/téléphone ; **aucun client fictif** n'est créé par les seeders.
+  8. **Permissions** : aucune nouvelle permission — `clients.manage` et `reservations.manage` (admin, gérant, réception), plus `rooms.view` (matrice §2.3).
+- **Règles complémentaires :**
+  - **Maintenance** : une chambre `en_maintenance` ne peut pas être réservée pour une **arrivée le jour même** (422) ; pour une **date future**, la réservation est acceptée avec un **avertissement** (`warnings` renvoyé par l'API, à afficher dans l'écran).
+  - **Disponibilité** : chambres actives sans réservation bloquante (`confirmee`, `arrivee`) dont la période chevauche `[arrivée, départ[` ; un départ peut coïncider avec l'arrivée suivante ; les séjours seront intégrés au calcul au lot 4.
+  - **Référence** : `RES-AAAA-NNNN` (année de création, séquence), unique.
+  - **« Mon profil » (API)** : `PATCH /api/profile` permet à tout utilisateur connecté de modifier son **e-mail** et son **téléphone** (colonne `users.phone` ajoutée) ; **nom et rôles en lecture seule** (refusés en 422 s'ils sont envoyés) ; audit `user.profile_updated`.
+  - **Nom officiel** : « KLAMMAN Hôtel » (correction d'orthographe partout, voir DEC-006 ; **Q19 close**).
+  - **Audits** : `client.created`, `client.updated`, `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`, `user.profile_updated`.
+- **Validée par :** propriétaire du projet — **Date :** 27/12/2026.
+- **Sections concernées :** §2.3, §5.4, §5.5, §13.1, §15.2, §15.3, §18, §24 (Q04, Q05, Q06, Q19).
+
 ---
 
 ## Questions encore ouvertes
@@ -259,7 +283,9 @@ Elles restent listées au §24 du cahier des charges (Q01 à Q27) et ne doivent 
 
 Question ouverte hors §24, apparue à l'étape E3 et **close à l'étape E5** : le choix des styles du SPA (Tailwind CSS ou CSS natif) est tranché par la décision **DEC-010** en faveur de Tailwind CSS 4, installé et utilisé par le socle.
 
-Précisions apportées par les décisions du lot 1 : **Q15** (nombre de comptes réels et d'employés) reste ouverte — les comptes de démonstration de DEC-012 sont fictifs, locaux et sans valeur d'exploitation ; **Q19** (nom officiel) reste ouverte — « KLANMAN Hôtel » demeure provisoire (DEC-006).
+Précisions apportées par les décisions du lot 1 : **Q15** (nombre de comptes réels et d'employés) reste ouverte — les comptes de démonstration de DEC-012 sont fictifs, locaux et sans valeur d'exploitation ; **Q19** (nom officiel) est **close par DEC-006** (précision du 27/12/2026) — le nom officiel est « KLAMMAN Hôtel ».
+
+Précisions apportées par le lot 3 (DEC-021) : **Q04** (réservation multi-chambres — une réservation = une chambre), **Q05** (annulation sans frais avant l'arrivée, motif facultatif) et **Q06** (non-présentation marquée à la main) sont **closes**. Q02, Q03, Q20 et Q21 restent ouvertes (plages « Repos »/« Nuit », dépassement au-delà de 24h).
 
 Précision apportée par le lot 2 : **Q01** (numéros et catégories des 20 chambres) est **close par DEC-015** — les chambres portent des noms réels uniques répartis en deux catégories de 10. Q02, Q03 et Q20 restent ouvertes (plages « Repos » et « Nuit », dépassement au-delà de 24h).
 

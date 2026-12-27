@@ -58,7 +58,7 @@ Conventions : commentaires et interface en français, réponses JSON, validation
 
 ```text
 frontend/
-├── index.html                 # lang="fr", titre « KLANMAN Hôtel — Gestion »
+├── index.html                 # lang="fr", titre « KLAMMAN Hôtel — Gestion »
 ├── vite.config.ts             # plugin React, plugin Tailwind, proxy /api et /sanctum
 ├── vitest.config.ts           # hérite de la config Vite, environnement jsdom
 ├── eslint.config.js           # ESLint 10 (flat config) + typescript-eslint + react-hooks
@@ -111,7 +111,7 @@ Conventions : les appels HTTP sont centralisés dans `src/services/api/` (§14.4
 | DEC-003 | Node 26 (repli Node 22 si incompatibilité) |
 | DEC-004 | Monorepo `backend/` + `frontend/` + `docs/` |
 | DEC-005 | Sanctum dès le lot 0 + proxy Vite |
-| DEC-006 | Nom affiché « KLANMAN Hôtel » (provisoire, Q19) |
+| DEC-006 | Nom affiché « KLAMMAN Hôtel » (officiel, Q19 close le 27/12/2026) |
 | DEC-007 | Git : `main`, un commit par étape, tag `lot-0` à la clôture |
 | DEC-008 | Périmètre du lot 0 (socle sans table ni route métier) |
 | DEC-009 | Bar : aucune imputation sur chambre |

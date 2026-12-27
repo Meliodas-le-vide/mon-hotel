@@ -1,6 +1,6 @@
 # Cahier des charges — Logiciel intégré de gestion d'hôtel, restaurant et bar
 
-**Établissement :** KLANMAN Hôtel *(nom provisoire, à confirmer)*  
+**Établissement :** KLAMMAN Hôtel *(nom officiel confirmé — DEC-006, 27/12/2026)*  
 **Version :** 1.2 (version de démarrage de la V1) — 26 décembre 2026  
 **Statut :** Décisions métier communiquées comme validées oralement ; autres points encore à confirmer  
 **Destinataire :** Développeur chargé de la réalisation avec un agent IA (Cursor, Antigravity, Claude Code, DeepSeek ou équivalent).

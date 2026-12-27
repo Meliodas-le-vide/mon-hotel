@@ -21,11 +21,11 @@ describe('apiFetch', () => {
   it('envoie le cookie de session Sanctum et accepte une réponse JSON', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValue(jsonResponse({ application: 'KLANMAN Hôtel', status: 'ok' }))
+      .mockResolvedValue(jsonResponse({ application: 'KLAMMAN Hôtel', status: 'ok' }))
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(apiFetch('/api/health')).resolves.toEqual({
-      application: 'KLANMAN Hôtel',
+      application: 'KLAMMAN Hôtel',
       status: 'ok',
     })
 

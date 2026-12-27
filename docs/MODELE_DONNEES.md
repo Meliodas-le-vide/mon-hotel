@@ -1,6 +1,6 @@
-# Modèle de données — Mon Hôtel (lots 1 et 2, backend)
+# Modèle de données — Mon Hôtel (lots 1, 2 et 3, backend)
 
-État réel de la base de données à la fin du **backend du lot 2** : socle, comptes, rôles, permissions, journal d'audit et **chambres, catégories et grille tarifaire**. Les tables métier des lots suivants (clients, réservations, séjours, factures, stocks…) ne sont pas encore créées ; le modèle cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md).
+État réel de la base de données à la fin du **backend du lot 3** : socle, comptes, rôles, permissions, journal d'audit, **chambres, catégories et grille tarifaire**, puis **clients et réservations** (avec le téléphone des comptes). Les tables métier des lots suivants (séjours, factures, stocks…) ne sont pas encore créées ; le modèle cible est décrit au §15 du [cahier des charges](Cahier_des_charges_Hotel_V1_2.md).
 
 ## 1. Principes
 
@@ -23,7 +23,7 @@
 
 ### 3.1 `users` — comptes d'accès (DEC-012)
 
-Colonnes : `id`, `name`, `username` (**unique**, 50 caractères, minuscules, `alpha_dash`), `email` (**facultatif**, unique si renseigné), `email_verified_at`, `password` (haché), `is_active` (booléen, défaut `true`), `must_change_password` (booléen, défaut `true`), `remember_token`, `created_at`, `updated_at`.
+Colonnes : `id`, `name`, `username` (**unique**, 50 caractères, minuscules, `alpha_dash`), `email` (**facultatif**, unique si renseigné), `phone` (facultatif, 30 caractères — ajouté au lot 3, modifiable par l'utilisateur via « Mon profil », DEC-021), `email_verified_at`, `password` (haché), `is_active` (booléen, défaut `true`), `must_change_password` (booléen, défaut `true`), `remember_token`, `created_at`, `updated_at`.
 
 - Un compte n'est jamais supprimé : il est **désactivé** puis éventuellement réactivé (§2.2).
 - Chaque compte créé par l'administrateur ou dont le mot de passe est réinitialisé repasse en `must_change_password = true` (mot de passe temporaire).
@@ -36,7 +36,7 @@ Six rôles seedés, aucun rôle personnalisé : `admin` (Administrateur), `manag
 
 ### 3.3 `permissions` — permissions granulaires (§2.3)
 
-`id`, `code` (unique, ex. `users.manage`), `label`, `module`, `created_at`, `updated_at`. 19 permissions seedées (catalogue dans [`API.md`](API.md) §8, source : `RolesAndPermissionsSeeder::permissions()`), dont `rooms.manage` et `rooms.status` ajoutées au lot 2 (DEC-016).
+`id`, `code` (unique, ex. `users.manage`), `label`, `module`, `created_at`, `updated_at`. 19 permissions seedées (catalogue dans [`API.md`](API.md) §9, source : `RolesAndPermissionsSeeder::permissions()`), dont `rooms.manage` et `rooms.status` ajoutées au lot 2 (DEC-016).
 
 ### 3.4 `role_permission` — permissions d'un rôle
 
@@ -72,7 +72,14 @@ Le journal est **en lecture seule** : le modèle `AuditLog` refuse toute mise à
 | `room_rates` | `id`, `room_category_id` (FK), `rate_type` (30), `label` (80), `duration_value` (nullable), `duration_unit` (nullable : `hour`/`day`), `amount` (FCFA), `valid_from` (date), `valid_until` (nullable), `created_at`, `updated_at` — **unique** (`room_category_id`, `rate_type`) | Grille validée du §5.3 (RG005/RG006) : 6 formules par catégorie (`horaire_1h`, `horaire_2h`, `horaire_3h`, `repos`, `nuit`, `sejour_24h`) ; date d'entrée en vigueur initiale : 26/12/2026 |
 
 
-## 4. Seeders du lot 1
+### 3.8 `clients` et `reservations` — clients et réservations (lot 3, DEC-021, §5.4, §5.5, §15.2, §15.3)
+
+| Table | Colonnes | Règles |
+| --- | --- | --- |
+| `clients` | `id`, `first_name` (nullable, 100), `last_name` (100), `phone` (30, indexé), `email` (nullable, 255), `address` (nullable, 255), `identity_document_type` (nullable, 50), `identity_document_number` (nullable, 50), `notes` (texte nullable), `created_at`, `updated_at` | Nom et téléphone obligatoires, le reste facultatif ; pas d'unicité ; **aucune suppression** (historique conservé) ni **aucun client fictif** seedé (DEC-021) |
+| `reservations` | `id`, `client_id` (FK `clients`), `room_id` (FK `rooms`), `reference` (**unique**, 30), `expected_arrival_at` (date-heure), `expected_departure_at` (date-heure), `status` (20, défaut `confirmee`, indexé), `estimated_amount` (FCFA, nullable), `notes` (texte nullable), `created_by` (FK `users`, nullable), `cancelled_at` (nullable), `cancelled_by` (FK `users`, nullable), `cancellation_reason` (nullable, 255), `created_at`, `updated_at` — index (`room_id`, `status`) et (`expected_arrival_at`, `expected_departure_at`) | Une réservation = une chambre ; statuts `confirmee`, `arrivee` (lot 4), `annulee`, `non_presentee` (énumération `ReservationStatus`) ; référence `RES-AAAA-NNNN` ; chevauchement interdit sur `[arrivée, départ[` (un départ peut coïncider avec l'arrivée suivante) ; `estimated_amount` = tarif Nuit × nombre de nuits uniquement pour la formule Nuit (22:00 → 12:00), sinon nul (« à calculer ») ; annulation sans frais conservée (aucune suppression) |
+
+## 4. Seeders
 
 | Seeder | Contenu | Remarques |
 | --- | --- | --- |
@@ -81,6 +88,8 @@ Le journal est **en lecture seule** : le modèle `AuditLog` refuse toute mise à
 | `RoomsSeeder` | Les 20 chambres réelles (DEC-015), état initial `libre`, actives, zone = nom de la catégorie | Idempotent en création (`firstOrCreate` par nom) : relancer le seeder ne modifie pas une chambre existante (nom, catégorie, état, activation) ; nécessite `RoomCategoriesSeeder` avant |
 | `DemoUsersSeeder` | Un compte fictif **local** par rôle : `admin`, `gerant`, `reception`, `serveur`, `bar`, `cuisine` | Mots de passe lus dans `backend/.env` (`DEMO_ADMIN_PASSWORD`, `DEMO_MANAGER_PASSWORD`, `DEMO_RECEPTION_PASSWORD`, `DEMO_WAITER_PASSWORD`, `DEMO_BAR_MANAGER_PASSWORD`, `DEMO_KITCHEN_MANAGER_PASSWORD`), variables vides dans `.env.example`. Jamais écrits dans Git ni dans la documentation. Un compte dont la variable est vide n'est pas créé ; le seeder ne crée rien en production. `must_change_password = true` : changement obligatoire à la première connexion |
 | `DatabaseSeeder` | Appelle `RolesAndPermissionsSeeder`, `RoomCategoriesSeeder`, `RoomsSeeder` puis `DemoUsersSeeder` | Remplace l'ancien compte de test Laravel `test@example.com` |
+
+**Aucun client fictif** : les tables `clients` et `reservations` ne sont pas seedées (DEC-021) ; seuls les comptes de démonstration locaux existent et uniquement si leurs variables sont renseignées dans `backend/.env`.
 
 ## 5. Commandes utiles
 
@@ -96,5 +105,5 @@ Set-Location C:\laragon\www\mon-hotel\backend
 
 ## 6. Ce qui reste à modéliser (lots suivants)
 
-Le §15 du cahier des charges décrit le modèle cible. Restent à modéliser : employés et clients, réservations et séjours, restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, paramètres et FNE. Les questions ouvertes du §24 ne doivent pas être tranchées par hypothèse : Q04 (réservation multi-chambres), Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), etc. La Q01 (numéros et catégories des chambres) est close par DEC-015 : les chambres portent des noms réels uniques. Chaque table créée sera ajoutée à ce document avec ses contraintes et sa migration.
+Le §15 du cahier des charges décrit le modèle cible. Restent à modéliser : employés, séjours (lot 4), restaurant et bar, stocks et achats, facturation et paiements, caisses et dépenses, paramètres et FNE. Les questions ouvertes du §24 ne doivent pas être tranchées par hypothèse : Q07/Q08 (tables du bar et du restaurant), Q13 (seuils d'alerte de stock), Q24 (boisson à table imputée sur la chambre), etc. Sont closes : Q01 (noms réels des chambres, DEC-015), Q04/Q05/Q06 (réservation une chambre, annulation sans frais, non-présentation manuelle, DEC-021) et Q19 (nom officiel « KLAMMAN Hôtel », DEC-006). Chaque table créée sera ajoutée à ce document avec ses contraintes et sa migration.
 

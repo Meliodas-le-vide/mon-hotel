@@ -1,10 +1,10 @@
-# Design — Mon Hôtel (KLANMAN Hôtel)
+# Design — Mon Hôtel (KLAMMAN Hôtel)
 
 Design system de l'application interne (lot 1 et suivants). **Validé par le propriétaire du projet le 26/12/2026** : design, noms des rôles, écran `/app/systeme` réservé à l'administrateur et ordre de la barre latérale (voir décisions DEC-011 à DEC-014 dans [`DECISIONS.md`](DECISIONS.md)).
 
 **Source d'inspiration unique :** `_references/hotel-react` (modèles et documentation externes locaux, non versionnés — licence MIT, © 2026 Danilo Quinelato). Seul le **design** est repris : barre latérale, cartes, plan des chambres, fenêtres modales, badges, écran de connexion, échelle de gris, ombres, jeu d'icônes SVG. **Ne sont pas repris** : les stores (Zustand), les données fictives `mock.ts`, la logique métier (PMS, réservations, tarifs), l'i18n, le site public de réservation, la PWA et les dépendances associées (Formik, Yup, TanStack Table, ApexCharts, i18next).
 
-**Couleurs Klanman Hôtel :** jaune foncé et gris. Aucun code officiel n'ayant été fourni, la palette ci-dessous est une proposition construite autour du jaune foncé, avec le gris froid de la référence.
+**Couleurs KLAMMAN Hôtel :** jaune foncé et gris. Aucun code officiel n'ayant été fourni, la palette ci-dessous est une proposition construite autour du jaune foncé, avec le gris froid de la référence.
 
 ## 1. Principes
 
@@ -118,16 +118,16 @@ Les jetons actuels du lot 0 (`fond`, `surface`, `texte`, `texte-attenue`, `bordu
 └────────────────┴──────────────────────────────────────────────┘
 ```
 
-- **Barre latérale** : fond `surface`, bordure droite `bordure`. En-tête : icône d'identité **provisoire** (cloche dans un carré `rounded-lg` `bg-primaire` texte blanc) + « KLANMAN Hôtel ». Groupes de navigation avec libellé de section en majuscules `gray-500` (11 px). Élément de navigation : `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium`, icône 20 px ; **inactif** : texte `gray-600`, survol fond `brand-50` texte `brand-800` ; **actif** : fond `brand-50`, texte `brand-800`, `font-semibold`. Pied : bouton « Déconnexion ».
+- **Barre latérale** : fond `surface`, bordure droite `bordure`. En-tête : icône d'identité **provisoire** (cloche dans un carré `rounded-lg` `bg-primaire` texte blanc) + « KLAMMAN Hôtel ». Groupes de navigation avec libellé de section en majuscules `gray-500` (11 px). Élément de navigation : `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium`, icône 20 px ; **inactif** : texte `gray-600`, survol fond `brand-50` texte `brand-800` ; **actif** : fond `brand-50`, texte `brand-800`, `font-semibold`. Pied : bouton « Déconnexion ».
 - **Repli et mobile** : bouton de repli (90 px, icônes seules) sur grand écran ; sous `lg`, la barre devient un tiroir avec overlay `gray-900/50` et fermeture au clic sur l'overlay.
 - **En-tête** (DEC-020, inspiré de l'en-tête de la référence) : fond `surface`, bordure basse `bordure`, hauteur ~64 px, collant. À gauche : boutons menu (40×40 px) et titre de l'écran. À droite : bouton de thème rond (40×40 px, bordé, fond `surface`, texte `texte-attenue`) avec icône lune en thème clair et soleil en thème sombre (`aria-label` « Passer en mode sombre » / « Passer en mode clair »), puis le menu utilisateur (nom + rôle masqués sous `lg`, avatar rond à initiales `bg-primaire` texte blanc, chevron) ouvrant **« Mon mot de passe »** et **« Déconnexion »** (élément en `error-600`, `dark:text-error-700`). **Non repris** : « View site », sélecteur de langue, notifications et recherche globale (aucune fonctionnalité correspondante : pas d'entrée morte).
 - **Contenu** : fond `fond`, largeur max `max-w-screen-2xl`, marges `p-4 md:p-6 2xl:p-10`. Chaque écran commence par un `PageHeader` (titre + actions éventuelles).
-- **Pied de page** : texte `gray-500` 12 px : « KLANMAN Hôtel — logiciel interne de gestion ».
+- **Pied de page** : texte `gray-500` 12 px : « KLAMMAN Hôtel — logiciel interne de gestion ».
 
 ### 4.2 Écran de connexion (`AuthShell`)
 
 - Plein écran, fond dégradé `from-brand-50 via-white to-brand-100` avec deux formes floutées décoratives (`brand-200/40`, `warning-100/60`), comme la référence.
-- Carte centrée `max-w-md` : icône d'identité provisoire (56 px, `brand-700`), titre « Connexion », sous-titre « KLANMAN Hôtel », puis carte `rounded-2xl border shadow-theme-md p-6 md:p-8` contenant les champs **Nom d'utilisateur** et **Mot de passe** (avec bouton afficher/masquer), le bouton « Se connecter » pleine largeur et un encart d'erreur en français (message générique en cas d'échec, sans révéler si l'identifiant existe).
+- Carte centrée `max-w-md` : icône d'identité provisoire (56 px, `brand-700`), titre « Connexion », sous-titre « KLAMMAN Hôtel », puis carte `rounded-2xl border shadow-theme-md p-6 md:p-8` contenant les champs **Nom d'utilisateur** et **Mot de passe** (avec bouton afficher/masquer), le bouton « Se connecter » pleine largeur et un encart d'erreur en français (message générique en cas d'échec, sans révéler si l'identifiant existe).
 - Pied : « Accès réservé au personnel de l'établissement. » (aucun lien d'inscription : §2.2).
 
 ## 5. Catalogue de composants (inspiré de la référence)

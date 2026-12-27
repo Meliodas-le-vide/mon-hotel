@@ -22,7 +22,7 @@ Backend démarré avec `artisan serve --port=8000`, frontend avec `npm run dev` 
 | Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
 | --- | --- | --- | --- | --- | --- |
 | LOT0-01 | Santé Laravel | `GET http://localhost:8000/up` | 200 | 200 | Conforme |
-| LOT0-02 | Santé de l'API | `GET http://localhost:8000/api/health` | 200, JSON `status: ok` | 200 — `{"application":"KLANMAN Hôtel","status":"ok","timezone":"Africa/Abidjan","timestamp":"2026-12-26T12:47:44+00:00"}` | Conforme |
+| LOT0-02 | Santé de l'API | `GET http://localhost:8000/api/health` | 200, JSON `status: ok` | 200 — `{"application":"KLAMMAN Hôtel","status":"ok","timezone":"Africa/Abidjan","timestamp":"2026-12-26T12:47:44+00:00"}` | Conforme |
 | LOT0-03 | SPA servi par Vite | `GET http://localhost:5173/` | 200, `lang="fr"`, `<div id="root">`, script `src/main.tsx` | 200, `lang=fr` vrai, `#root` présent, script présent | Conforme |
 | LOT0-04 | Liaison SPA → API par le proxy | `GET http://localhost:5173/api/health` | 200, même JSON que LOT0-02 | 200, JSON identique (même horodatage) | Conforme |
 | LOT0-05 | Route CSRF Sanctum par le proxy | `GET http://localhost:5173/sanctum/csrf-cookie` | 204 | 204 | Conforme |
@@ -185,4 +185,24 @@ Vérification visuelle conseillée : ouvrir <http://localhost:5173/app/chambres>
 | L2-20 | Qualité | `npm run check` | Prettier, ESLint, tests, build au vert | **45 tests réussis (13 fichiers)**, build 152 modules | Conforme |
 
 Vérification visuelle conseillée : sur n'importe quel écran, cliquer le bouton lune dans l'en-tête (le fond passe en sombre, l'icône devient un soleil), recharger la page (le choix est conservé), puis revenir au thème clair.
+
+## 8. Recette du lot 3 — backend (27/12/2026)
+
+Périmètre vérifié : fiches clients, réservations, disponibilité, maintenance, annulation, non-présentation, API « Mon profil » (DEC-021). **Le frontend du lot 3 et les écrans « Clients en cartes » / « Mon profil » restent à livrer.**
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L3-01 | Base de développement | `migrate` puis comptages | `users.phone`, `clients`, `reservations` créées ; 0 client, 0 réservation (aucun client fictif) | Tables créées ; `clients=0 reservations=0 users_phone_col=oui` | Conforme |
+| L3-02 | Clients | Création (nom + téléphone), champs facultatifs, modification, recherche, fiche + historique | 201 + audit, 422 si nom/téléphone absents, recherche nom/téléphone, `reservations_count`, 403 sans `clients.manage` | Réponses et audits conformes (tests `ClientsApiTest`) | Conforme (test) |
+| L3-03 | Réservation « Nuit » | Arrivée 22h, départ 12h le lendemain | Référence `RES-AAAA-NNNN`, statut `confirmee`, montant estimé = tarif Nuit × nuits (10 000 FCFA cat. 1 ; 30 000 FCFA pour 2 nuits cat. 2), audit | `RES-2026-0001` à 10 000, `RES-2026-0002` à 30 000, audit `reservation.created` (tests) | Conforme (test) |
+| L3-04 | Hors formule Nuit | 10h→13h ; 22h→08h | Montant « à calculer » (`estimated_amount = null`) | `null` dans les deux cas (tests) | Conforme (test) |
+| L3-05 | Chevauchements et bornes | Même chambre sur période chevauchante ; départ = arrivée suivante ; autre chambre | 422 « Cette chambre n'est pas disponible sur la période choisie. » ; bornes `[arrivée, départ[` respectées ; autre chambre acceptée | Conforme (tests) | Conforme (test) |
+| L3-06 | Maintenance | Chambre `en_maintenance` : arrivée le jour même puis date future | 422 « Chambre en maintenance : réservation impossible pour une arrivée aujourd'hui. » ; futur accepté avec `warnings` | Conforme (tests) | Conforme (test) |
+| L3-07 | Modification | Déplacement vers chambre occupée, puis décalage possible ; départ ≤ arrivée | Conflit 422, déplacement accepté avec audit `reservation.updated`, dates incohérentes 422 | Conforme (tests) | Conforme (test) |
+| L3-08 | Annulation et non-présentation | Annulation avec/sans motif, seconde annulation, modification après annulation, marquage non présenté | Statut `annulee` conservé (ligne, auteur, date, motif) + audit, chambre libérée, 422 sinon ; `non_presentee` + audit `reservation.no_show` | Conforme (tests) | Conforme (test) |
+| L3-09 | Disponibilité et liste | `GET /api/availability` (conflit, chambre inactive, maintenance jour même/future, réservation annulée) ; filtres liste (statut, chambre, client, recherche, période) | 19 chambres actives, `available`/`warning` cohérents, filtres et pagination conformes | Conforme (tests `ReservationAvailabilityApiTest`) | Conforme (test) |
+| L3-10 | « Mon profil » | `PATCH /api/profile` (e-mail, téléphone), envoi de `name`/`roles`, e-mail invalide ou déjà pris, sans session | 200 + audit `user.profile_updated`, `phone` dans `/api/me` ; 422 lecture seule ; 401 sans session | Conforme (tests `ProfileApiTest`) | Conforme (test) |
+| L3-11 | Qualité et tests | `& $php artisan test`, Pint, PHPStan | Tout au vert | **94 tests réussis, 785 assertions** ; Pint conforme ; PHPStan 0 erreur | Conforme |
+
+Détail des 25 nouveaux tests backend : clients (6), profil (4), réservations (9) et disponibilité/liste (6).
 

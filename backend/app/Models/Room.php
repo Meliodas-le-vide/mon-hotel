@@ -6,6 +6,7 @@ use App\Enums\RoomOperationalStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Chambre de l'établissement (DEC-015) : identifiée par un nom unique
@@ -41,5 +42,15 @@ class Room extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(RoomCategory::class, 'room_category_id');
+    }
+
+    /**
+     * Réservations de la chambre (disponibilité, lot 3 — DEC-021).
+     *
+     * @return HasMany<Reservation, $this>
+     */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
 }

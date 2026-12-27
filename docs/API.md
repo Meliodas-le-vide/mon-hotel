@@ -1,6 +1,6 @@
-# API HTTP — Mon Hôtel (lot 1)
+# API HTTP — Mon Hôtel (lots 1 à 3)
 
-État réel des contrats HTTP à la fin du **lot 1 (backend)** : authentification Sanctum, comptes, rôles, permissions et journal d'audit. Les autres routes métier du §16 du cahier des charges seront ajoutées lot par lot, avec les mêmes conventions.
+État réel des contrats HTTP à la fin du **backend du lot 3** : authentification Sanctum, comptes, rôles, permissions, journal d'audit, chambres et tarifs (lot 2), puis **clients, réservations, disponibilité et « Mon profil »** (lot 3). Les autres routes métier du §16 du cahier des charges seront ajoutées lot par lot, avec les mêmes conventions.
 
 ## 1. URL de base et accès
 
@@ -26,7 +26,7 @@ Préfixe API : `/api`. Réponses en JSON UTF-8.
 
 Corps : `{ "username": "admin", "password": "…" }` (l'identifiant est insensible à la casse).
 
-- `200` : `{ "user": { id, name, username, email, is_active, must_change_password, roles: [{ code, label }], permissions: ["…"] , created_at } }` ; la session Sanctum est ouverte (cookie).
+- `200` : `{ "user": { id, name, username, email, phone, is_active, must_change_password, roles: [{ code, label }], permissions: ["…"] , created_at } }` ; la session Sanctum est ouverte (cookie). `phone` (téléphone) est ajouté au lot 3.
 - `422` : `errors.username = "Identifiant ou mot de passe incorrect."` — message générique, que l'identifiant existe ou non.
 - `403` : `{ "message": "Ce compte est désactivé. Contactez un administrateur." }` (mot de passe correct mais compte désactivé, §2.2).
 - `429` : `{ "message": "Trop de tentatives de connexion. Veuillez réessayer dans quelques instants." }` + en-tête `Retry-After` — 5 échecs par minute par identifiant + IP (DEC-012).
@@ -104,7 +104,7 @@ Filtres (tous facultatifs) : `user` (id utilisateur), `action` (code exact, ex. 
 
 Chaque entrée : `id`, `created_at` (ISO 8601 UTC, suffixe `+00:00`), `user` (`{ id, name, username }` ou `null`), `actor_username`, `action`, `entity`, `entity_id`, `old_values`, `new_values`, `ip_address`, `user_agent`, `request_id`.
 
-Événements tracés au lot 1 (DEC-013) : `auth.login`, `auth.login_failed`, `auth.logout`, `user.created`, `user.updated`, `user.activated`, `user.deactivated`, `user.password_reset`, `user.password_changed`, `role.permissions_updated`. Le journal est non modifiable et sans purge ; il ne contient jamais de mot de passe, jeton, cookie ni identifiant de session.
+Événements tracés au lot 1 (DEC-013) : `auth.login`, `auth.login_failed`, `auth.logout`, `user.created`, `user.updated`, `user.activated`, `user.deactivated`, `user.password_reset`, `user.password_changed`, `role.permissions_updated`. Ajoutés au lot 2 : `room.updated`, `room.status_updated`. Ajoutés au lot 3 (DEC-021) : `client.created`, `client.updated`, `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`, `user.profile_updated`. Le journal est non modifiable et sans purge ; il ne contient jamais de mot de passe, jeton, cookie ni identifiant de session.
 
 ## 7. Chambres et tarifs — permission `rooms.view` (lot 2, DEC-015 et DEC-016)
 
@@ -133,7 +133,53 @@ Chaque entrée : `id`, `created_at` (ISO 8601 UTC, suffixe `+00:00`), `user` (`{
 
 **Écran SPA** : `/app/chambres` (plan des chambres en deux sections, changement d'état en deux clics pour la réception, renommage réservé à `rooms.manage`, grille tarifaire consultable) — voir `DESIGN.md` §6.1 et DEC-017.
 
-## 8. Catalogue des permissions (matrice §2.3)
+## 8. Clients, réservations, disponibilité et profil (lot 3, DEC-021)
+
+**Permissions** : `clients.manage` (fiches clients), `reservations.manage` (réservations et disponibilité) — administrateur, gérant et réception ; aucune nouvelle permission. Le profil (`/api/profile`) est ouvert à tout utilisateur connecté.
+
+### Clients — permission `clients.manage`
+
+| Méthode | Route | Action |
+| --- | --- | --- |
+| GET | `/api/clients?search=…&page=…` | Liste paginée (15 par page), triée par nom puis prénom ; `search` porte sur nom, prénom et téléphone ; chaque client porte `reservations_count` |
+| POST | `/api/clients` | Création d'une fiche client |
+| GET | `/api/clients/{client}` | Fiche client + ses réservations (`reservations`, de la plus récente à la plus ancienne) |
+| PATCH | `/api/clients/{client}` | Modification (champs facultatifs, mêmes règles) |
+
+**Champs** : `last_name` (**obligatoire**, 100), `phone` (**obligatoire**, 30), `first_name` (facultatif, 100), `email` (facultatif, e-mail, 255), `address` (facultatif, 255), `identity_document_type` (facultatif, 50), `identity_document_number` (facultatif, 50), `notes` (facultatif, 2000). Réponse : `id`, `first_name`, `last_name`, `full_name`, `phone`, `email`, `address`, `identity_document_type`, `identity_document_number`, `notes`, `reservations_count`, `reservations` (si chargées), `created_at`, `updated_at`. Aucune suppression. Audit : `client.created`, `client.updated`.
+
+### Réservations — permission `reservations.manage`
+
+| Méthode | Route | Action |
+| --- | --- | --- |
+| GET | `/api/reservations?status=&room_id=&client_id=&search=&from=&to=&page=` | Liste paginée (15 par page), de l'arrivée la plus récente à la plus ancienne ; `from`/`to` filtrent par chevauchement de période ; `search` porte sur la référence, le nom, le prénom et le téléphone du client |
+| POST | `/api/reservations` | Création : `{ client_id, room_id, expected_arrival_at, expected_departure_at, notes? }` |
+| GET | `/api/reservations/{reservation}` | Détail + `warnings` |
+| PATCH | `/api/reservations/{reservation}` | Modification (client, chambre, dates/heures, notes) tant que la réservation est `confirmee` |
+| POST | `/api/reservations/{reservation}/cancel` | Annulation sans frais : `{ reason? }` |
+| POST | `/api/reservations/{reservation}/no-show` | Non-présentation marquée à la main |
+| GET | `/api/availability?arrival=…&departure=…` | Disponibilité des chambres actives sur `[arrivée, départ[` |
+
+**Réservation** : `id`, `reference` (`RES-AAAA-NNNN`, unique), `status` (`confirmee`, `arrivee`, `annulee`, `non_presentee`), `status_label` (« Confirmée », « Arrivée », « Annulée », « Non présentée »), `client { id, full_name, first_name, last_name, phone }`, `room { id, name, category { code, name } }`, `expected_arrival_at` / `expected_departure_at` (ISO 8601, fuseau métier), `estimated_amount` (nullable), `notes`, `created_by { id, name, username }`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`. Les réponses de création, détail, modification, annulation et non-présentation portent aussi `warnings` (liste de messages français, ex. chambre en maintenance pour une arrivée future).
+
+**Règles (422 en français)** :
+
+- arrivée obligatoire, non passée (`after_or_equal:now`), départ strictement postérieur à l'arrivée ; une réservation = une seule chambre ;
+- chevauchement interdit avec une réservation `confirmee` ou `arrivee` sur la même chambre (`errors.room_id` : « Cette chambre n'est pas disponible sur la période choisie. ») ; un départ peut coïncider avec l'arrivée suivante ; les réservations `annulee` et `non_presentee` ne bloquent plus ;
+- chambre `en_maintenance` : refus pour une arrivée le jour même (`errors.room_id` : « Chambre en maintenance : réservation impossible pour une arrivée aujourd'hui. ») ; pour une date future, création acceptée avec l'avertissement « Chambre en maintenance : elle devra être remise en service avant l'arrivée. » (`warnings`) ;
+- montant estimé **indicatif** : renseigné uniquement pour la formule Nuit (arrivée 22:00, départ 12:00 à partir du lendemain) = tarif Nuit de la catégorie × nombre de nuits ; sinon `estimated_amount = null` (« à calculer ») ;
+- annulation : réservée à une réservation `confirmee` (sinon 422 « Cette réservation est déjà annulée. » ou « Seule une réservation confirmée peut être annulée. »), ligne conservée avec `cancelled_at`, `cancelled_by`, `cancellation_reason` ; non-présentation : uniquement depuis `confirmee` ;
+- modification refusée si la réservation n'est plus `confirmee`.
+
+**Disponibilité** : `{ data: [ { id, name, category { code, name }, floor_or_area, operational_status, operational_status_label, night_rate, available, warning } ], meta: { arrival, departure } }` pour chaque chambre active ; `warning` reprend les messages de maintenance, `available` vaut `false` en cas de chevauchement ou de maintenance le jour même.
+
+**Audits** : `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`.
+
+### « Mon profil » — tout utilisateur connecté (mot de passe à jour)
+
+`PATCH /api/profile` — corps : `{ email?, phone? }` (chaque champ facultatif, `null` pour effacer ; e-mail valide et unique). Réponse `200` : `{ data: { …compte } }` (même forme que `/api/me`). **`name` et `roles` sont en lecture seule** : s'ils sont envoyés → `422` « Le champ nom ne peut pas être modifié ici. » / « Le champ rôles ne peut pas être modifié ici. ». Audit : `user.profile_updated`.
+
+## 9. Catalogue des permissions (matrice §2.3)
 
 | Module | Code | Libellé | Attribution initiale (§2.3) |
 | --- | --- | --- | --- |
@@ -159,7 +205,7 @@ Chaque entrée : `id`, `created_at` (ISO 8601 UTC, suffixe `+00:00`), `user` (`{
 
 Le contrôle est **granulaire** : les routes vérifient le code de permission (Gate + middleware `can:`), jamais le nom du rôle (§2.3).
 
-## 9. Routes du lot 0 conservées
+## 10. Routes du lot 0 conservées
 
 | Méthode | Route | Description |
 | --- | --- | --- |
@@ -167,7 +213,7 @@ Le contrôle est **granulaire** : les routes vérifient le code de permission (G
 | GET | `/api/health` | Point de santé JSON (`application`, `status`, `timezone`, `timestamp`) |
 | GET | `/sanctum/csrf-cookie` | Cookie `XSRF-TOKEN` pour les requêtes de session (204) |
 
-## 10. Tests de contrat (PHPUnit)
+## 11. Tests de contrat (PHPUnit)
 
 | Fichier | Ce qui est vérifié |
 | --- | --- |
@@ -179,19 +225,26 @@ Le contrôle est **granulaire** : les routes vérifient le code de permission (G
 | `tests/Feature/RolesPermissionsApiTest.php` | 6 rôles, 19 permissions, matrice initiale (§2.3, DEC-009, DEC-016), modification des permissions d'un rôle, garde-fou du rôle admin, **garde-fou DEC-009 (le rôle bar ne peut pas recevoir l'imputation sur chambre)**, contrôle granulaire |
 | `tests/Feature/RoomsApiTest.php` | 20 chambres réelles (noms exacts, accents et apostrophes, 10 + 10), grille tarifaire §5.3 (6 formules par catégorie), `rooms.view` (accès et refus), 401 sans session, seeders idempotents |
 | `tests/Feature/RoomManagementApiTest.php` | `rooms.manage` (renommage, unicité 422, catégorie, activation, audit `room.updated`), `rooms.status` (réception/gerant/admin autorisés, serveur 403, audit `room.status_updated`), état « Occupée » non manuel (422), chambre occupée non modifiable manuellement (422), état inconnu refusé |
+| `tests/Feature/ClientsApiTest.php` | Création (champs obligatoires et facultatifs, audit), modification auditée, validation (nom/téléphone obligatoires, e-mail), recherche par nom/téléphone, nombre et historique des réservations, 403 sans `clients.manage`, 401 sans session |
+| `tests/Feature/ReservationsApiTest.php` | Création (référence `RES-AAAA-NNNN`, statut `confirmee`, audit), montant estimé Nuit (22h→12h) et « à calculer » sinon, validation des dates, chevauchement et bornes `[arrivée, départ[`, maintenance (refus le jour même, avertissement futur), modification avec re-contrôle et audit, annulation sans frais conservée et libération de la chambre, non-présentation manuelle, permissions, 401 |
+| `tests/Feature/ReservationAvailabilityApiTest.php` | Disponibilité (chambres actives, conflits, chambre inactive exclue, maintenance jour même/future, réservation annulée non bloquante), validation des paramètres, filtres de la liste (statut, chambre, client, recherche, période, pagination) |
+| `tests/Feature/ProfileApiTest.php` | `PATCH /api/profile` : e-mail et téléphone modifiables avec audit et `phone` dans `/api/me`, nom et rôles refusés (lecture seule), e-mail valide/unique/effaçable, 401 sans session |
 | `tests/Feature/AuditLogsApiTest.php` | Accès admin + gérant, refus des autres rôles, filtres (action, utilisateur, période), contenu et absence de secret, lecture seule, `X-Request-Id` |
 | `tests/Feature/DemoUsersSeederTest.php` | Comptes de démonstration : un par rôle, mots de passe lus dans l'environnement, aucun compte sans variable, rien en production |
 
-## 11. Exemple de parcours SPA (développement)
+## 12. Exemple de parcours SPA (développement)
 
 ```text
 1. GET  /sanctum/csrf-cookie                → cookie XSRF-TOKEN
 2. POST /api/login { username, password }   → 200 + cookie de session (ou 422 / 403 / 429)
-3. GET  /api/me                             → 200 { user: { …, must_change_password } }
+3. GET  /api/me                             → 200 { user: { …, phone, must_change_password } }
 4. PUT  /api/password { current, new }      → 204 si mot de passe temporaire
 5. GET  /api/users | /api/roles | /api/audit-logs | /api/rooms | /api/room-categories selon permissions
 6. PATCH /api/rooms/{room} | POST /api/rooms/{room}/status selon permissions
-7. POST /api/logout                         → 204
+7. GET  /api/clients | POST /api/clients | GET /api/availability?arrival=…&departure=…
+8. POST /api/reservations | PATCH /api/reservations/{id} | POST …/cancel | POST …/no-show
+9. PATCH /api/profile { email?, phone? }    → 200 (nom et rôles en lecture seule)
+10. POST /api/logout                        → 204
 ```
 
 

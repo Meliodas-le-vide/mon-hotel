@@ -3,7 +3,11 @@
 use App\Http\Controllers\Api\AccountPasswordController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AvailabilityController;
+use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\PermissionController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RoomCategoryController;
 use App\Http\Controllers\Api\RoomController;
@@ -70,6 +74,28 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
 
         Route::middleware('can:rooms.status')->group(function (): void {
             Route::post('/rooms/{room}/status', [RoomController::class, 'changeStatus'])->name('api.rooms.status');
+        });
+
+        // Mon profil (lot 3, DEC-021) : e-mail et téléphone modifiables par
+        // l'utilisateur connecté ; nom et rôles en lecture seule.
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('api.profile.update');
+
+        // Clients et réservations (lot 3, DEC-021 ; matrice §2.3).
+        Route::middleware('can:clients.manage')->group(function (): void {
+            Route::get('/clients', [ClientController::class, 'index'])->name('api.clients.index');
+            Route::post('/clients', [ClientController::class, 'store'])->name('api.clients.store');
+            Route::get('/clients/{client}', [ClientController::class, 'show'])->name('api.clients.show');
+            Route::patch('/clients/{client}', [ClientController::class, 'update'])->name('api.clients.update');
+        });
+
+        Route::middleware('can:reservations.manage')->group(function (): void {
+            Route::get('/reservations', [ReservationController::class, 'index'])->name('api.reservations.index');
+            Route::post('/reservations', [ReservationController::class, 'store'])->name('api.reservations.store');
+            Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('api.reservations.show');
+            Route::patch('/reservations/{reservation}', [ReservationController::class, 'update'])->name('api.reservations.update');
+            Route::post('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('api.reservations.cancel');
+            Route::post('/reservations/{reservation}/no-show', [ReservationController::class, 'markNoShow'])->name('api.reservations.no-show');
+            Route::get('/availability', [AvailabilityController::class, 'index'])->name('api.availability.index');
         });
     });
 });

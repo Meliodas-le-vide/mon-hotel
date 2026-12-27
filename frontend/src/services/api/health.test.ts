@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { getApiHealth } from './health'
 
 const payload = {
-  application: 'KLANMAN Hôtel',
+  application: 'KLAMMAN Hôtel',
   status: 'ok',
   timezone: 'Africa/Abidjan',
   timestamp: '2026-12-26T12:00:00+00:00',

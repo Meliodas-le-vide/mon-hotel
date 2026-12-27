@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { HealthPage } from './HealthPage'
 
 const healthPayload = {
-  application: 'KLANMAN Hôtel',
+  application: 'KLAMMAN Hôtel',
   status: 'ok',
   timezone: 'Africa/Abidjan',
   timestamp: '2026-12-26T12:00:00+00:00',
@@ -27,7 +27,7 @@ describe('HealthPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent("Vérification de la liaison avec l'API…")
 
     expect(await screen.findByText('API joignable')).toBeInTheDocument()
-    expect(screen.getByText('KLANMAN Hôtel')).toBeInTheDocument()
+    expect(screen.getByText('KLAMMAN Hôtel')).toBeInTheDocument()
     expect(screen.getByText('Africa/Abidjan')).toBeInTheDocument()
     expect(screen.getByText('ok')).toBeInTheDocument()
     expect(screen.getByText(/26 décembre 2026/)).toBeInTheDocument()
