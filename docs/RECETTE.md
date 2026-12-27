@@ -206,3 +206,22 @@ Périmètre vérifié : fiches clients, réservations, disponibilité, maintenan
 
 Détail des 25 nouveaux tests backend : clients (6), profil (4), réservations (9) et disponibilité/liste (6).
 
+## 9. Recette du lot 3 — frontend (27/12/2026, DEC-022)
+
+Périmètre vérifié : clients en cartes, réservations (liste, formulaire, annulation, non-présentation) et « Mon profil », en thème clair et sombre, sur téléphone et tablette.
+
+| Réf. | Scénario | Manipulation | Résultat attendu | Résultat observé | Statut |
+| --- | --- | --- | --- | --- | --- |
+| L3-12 | Clients en cartes | Ouvrir `/app/clients` (réception) | Cartes avec initiales, nom, téléphone, nombre de réservations ; compteur et pagination ; lien « Hôtel → Clients » | Cartes « Awa Kouassi » (AK, 1 réservation) et « Yao Koffi » (0 réservation), « 2 clients », « 2 éléments — page 1 sur 1 », nav « Hôtel » présente (test) | Conforme (test) |
+| L3-13 | Recherche et pagination | Chercher « Kouassi » puis « Suivant » | `search=Kouassi` puis `page=2` transmis à l'API | Paramètres présents dans les appels (test) | Conforme (test) |
+| L3-14 | Création d'un client | « Nouveau client » → nom + téléphone → « Créer le client » | `POST /api/clients`, toast, fenêtre fermée, liste rechargée | Corps conforme (`last_name`, `phone`, autres champs nuls), toast « Client créé. » (test) | Conforme (test) |
+| L3-15 | Fiche client | Cliquer une carte | Fenêtre « Fiche client » avec coordonnées, historique des réservations et bouton « Modifier » | « RES-2026-0001 · Katiola », badge « Confirmée », passage au formulaire « Modifier le client » (test) | Conforme (test) |
+| L3-16 | Formulaire de réservation | Bouton « Nouvelle réservation », saisir une date, cliquer « Nuit » | Arrivée 22:00 le jour choisi, départ 12:00 le lendemain ; seules les chambres disponibles proposées ; avertissement maintenance ; montant estimé Nuit ou « À calculer » | `22:00` → `12:00` J+1 ; « Katiola », « Divo » (avec avertissement) proposées, « Daloa » (indisponible) absente ; « 10 000 FCFA » pour Katiola en Nuit ; `POST` avec `2026-12-28T22:00:00+00:00` (test) | Conforme (test) |
+| L3-17 | Client créé dans le formulaire | « Nouveau client » → nom + téléphone → « Créer et sélectionner » | `POST /api/clients`, client sélectionné, groupe refermé, toast | Corps conforme, sélection « Yao Koffi », toast « Client « Yao Koffi » créé et sélectionné. » (test) | Conforme (test) |
+| L3-18 | Modification | « Modifier la réservation RES-2026-0001 », ajouter une note, « Enregistrer » | Formulaire prérempli (client, chambre, dates 22:00 → 12:00), `PATCH` conforme, toast | Corps `PATCH` avec note « Lit bébé », toast « Réservation « RES-2026-0001 » modifiée. » (test) | Conforme (test) |
+| L3-19 | Annulation et non-présentation | « Annuler la réservation… » puis motif et « Confirmer l'annulation » ; « Marquer… non présentée » puis confirmation | `POST …/cancel` avec motif, toast, fenêtre fermée ; `POST …/no-show` après `ConfirmDialog`, toast | Corps `{ reason: "Client empêché" }`, toasts conformes, actions masquées pour une réservation annulée (tests) | Conforme (test) |
+| L3-20 | Mon profil | Ouvrir `/app/profil` | Nom et rôle désactivés ; e-mail et téléphone modifiables ; changement du mot de passe ; redirection de `/app/mot-de-passe` | `PATCH /api/profile` conforme + toast ; erreur 422 affichée ; changement du mot de passe temporaire → accueil ; `/app/mot-de-passe` redirige vers `/app/profil` (tests) | Conforme (test) |
+| L3-21 | Qualité et build | `npm run check` | Prettier, ESLint, tests, build au vert | **57 tests réussis (16 fichiers)**, build 165 modules | Conforme |
+
+Vérification visuelle conseillée : avec un compte réception (`backend/.env`), ouvrir `/app/clients` (cartes en clair puis en sombre, réduire la fenêtre à la taille d'un téléphone), `/app/reservations` (créer une réservation avec « Nuit »), puis `/app/profil` via le menu utilisateur.
+

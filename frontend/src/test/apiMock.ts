@@ -60,6 +60,7 @@ export const adminUser = {
   name: 'Administrateur',
   username: 'admin',
   email: null,
+  phone: null,
   is_active: true,
   must_change_password: false,
   roles: [{ code: 'admin', label: 'Administrateur' }],
@@ -72,11 +73,21 @@ export const waiterUser = {
   name: 'Serveur',
   username: 'serveur',
   email: null,
+  phone: null,
   is_active: true,
   must_change_password: false,
   roles: [{ code: 'waiter', label: 'Serveur' }],
   permissions: ['restaurant.orders.create', 'bar.sales.create', 'payments.collect'],
   created_at: '2026-12-26T10:00:00+00:00',
+}
+
+export const receptionUser = {
+  ...adminUser,
+  id: 6,
+  name: 'Réception',
+  username: 'reception',
+  roles: [{ code: 'reception', label: 'Réceptionniste' }],
+  permissions: ['rooms.view', 'rooms.status', 'reservations.manage', 'clients.manage'],
 }
 
 export const healthPayload = {

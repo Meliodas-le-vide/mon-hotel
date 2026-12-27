@@ -1,6 +1,12 @@
 type AvatarProps = {
   name: string
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
+}
+
+const DIMENSIONS: Record<NonNullable<AvatarProps['size']>, string> = {
+  sm: 'h-9 w-9 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-14 w-14 text-base',
 }
 
 /** Avatar rond à initiales (DESIGN.md §5.3). */
@@ -13,7 +19,7 @@ export function Avatar({ name, size = 'md' }: AvatarProps) {
       .map((mot) => mot.charAt(0).toUpperCase())
       .join('') || '?'
 
-  const dimensions = size === 'sm' ? 'h-9 w-9 text-xs' : 'h-10 w-10 text-sm'
+  const dimensions = DIMENSIONS[size]
 
   return (
     <span

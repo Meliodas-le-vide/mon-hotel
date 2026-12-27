@@ -2,11 +2,13 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import type { RouteObject } from 'react-router'
 
 import { AppLayout } from '../../components/layout/AppLayout'
-import { PasswordPage } from '../../features/account/PasswordPage'
+import { ProfilePage } from '../../features/account/ProfilePage'
 import { AuditPage } from '../../features/audit/AuditPage'
 import { LoginPage } from '../../features/auth/LoginPage'
 import { RequireAdmin, RequireAuth, RequirePermission } from '../../features/auth/guards'
+import { ClientsPage } from '../../features/clients/ClientsPage'
 import { HomePage } from '../../features/dashboard/HomePage'
+import { ReservationsPage } from '../../features/reservations/ReservationsPage'
 import { RolesPage } from '../../features/roles/RolesPage'
 import { RoomsPage } from '../../features/rooms/RoomsPage'
 import { HealthPage } from '../../features/system/HealthPage'
@@ -55,6 +57,22 @@ export const routes: RouteObject[] = [
         ),
       },
       {
+        path: 'clients',
+        element: (
+          <RequirePermission permission="clients.manage">
+            <ClientsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'reservations',
+        element: (
+          <RequirePermission permission="reservations.manage">
+            <ReservationsPage />
+          </RequirePermission>
+        ),
+      },
+      {
         path: 'audit',
         element: (
           <RequirePermission permission="audit.view">
@@ -62,7 +80,8 @@ export const routes: RouteObject[] = [
           </RequirePermission>
         ),
       },
-      { path: 'mot-de-passe', element: <PasswordPage /> },
+      { path: 'profil', element: <ProfilePage /> },
+      { path: 'mot-de-passe', element: <Navigate to="/app/profil" replace /> },
       {
         path: 'systeme',
         element: (

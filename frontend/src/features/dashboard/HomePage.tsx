@@ -23,6 +23,24 @@ export function HomePage() {
           },
         ]
       : []),
+    ...(can('reservations.manage')
+      ? [
+          {
+            to: '/app/reservations',
+            label: 'Réservations',
+            description: 'Créer, modifier, annuler et suivre les réservations.',
+          },
+        ]
+      : []),
+    ...(can('clients.manage')
+      ? [
+          {
+            to: '/app/clients',
+            label: 'Clients',
+            description: 'Rechercher, créer et modifier les fiches clients.',
+          },
+        ]
+      : []),
     ...(can('users.manage')
       ? [
           {
@@ -92,8 +110,8 @@ export function HomePage() {
             </div>
           </dl>
           <p className="mt-4">
-            <Link to="/app/mot-de-passe" className={buttonClasses('secondary', 'sm')}>
-              Changer mon mot de passe
+            <Link to="/app/profil" className={buttonClasses('secondary', 'sm')}>
+              Mon profil
             </Link>
           </p>
         </Card>

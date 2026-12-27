@@ -6,8 +6,9 @@ import {
   fetchMe,
   login as loginApi,
   logout as logoutApi,
+  updateOwnProfile,
 } from '../../services/api/auth'
-import type { AuthUser, ChangePasswordPayload } from '../../services/api/auth'
+import type { AuthUser, ChangePasswordPayload, ProfilePayload } from '../../services/api/auth'
 import { AuthContext } from './authContext'
 import type { AuthContextValue } from './authContext'
 
@@ -68,6 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await fetchMe())
   }, [])
 
+  const updateProfile = useCallback(async (payload: ProfilePayload) => {
+    setUser(await updateOwnProfile(payload))
+  }, [])
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -76,10 +81,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refresh,
       changePassword,
+      updateProfile,
       can: (permission: string) => user?.permissions.includes(permission) ?? false,
       isAdmin: user?.roles.some((role) => role.code === 'admin') ?? false,
     }),
-    [user, loading, login, logout, refresh, changePassword],
+    [user, loading, login, logout, refresh, changePassword, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

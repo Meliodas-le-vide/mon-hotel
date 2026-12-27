@@ -40,6 +40,13 @@ export const ACTION_LABELS: Record<string, string> = {
   'role.permissions_updated': "Permissions d'un rôle modifiées",
   'room.updated': 'Chambre modifiée',
   'room.status_updated': "État d'une chambre modifié",
+  'client.created': 'Client créé',
+  'client.updated': 'Client modifié',
+  'reservation.created': 'Réservation créée',
+  'reservation.updated': 'Réservation modifiée',
+  'reservation.cancelled': 'Réservation annulée',
+  'reservation.no_show': 'Non-présentation enregistrée',
+  'user.profile_updated': 'Profil modifié',
 }
 
 export async function listAuditLogs(filters: AuditFilters = {}): Promise<Paginated<AuditEntry>> {

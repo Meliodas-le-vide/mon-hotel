@@ -12,10 +12,12 @@ import { IconButton } from '../ui/IconButton'
 const PAGE_TITLES: Record<string, string> = {
   '/app': 'Accueil',
   '/app/chambres': 'Chambres',
+  '/app/reservations': 'Réservations',
+  '/app/clients': 'Clients',
   '/app/utilisateurs': 'Utilisateurs',
   '/app/roles': 'Rôles & permissions',
   '/app/audit': "Journal d'audit",
-  '/app/mot-de-passe': 'Mon mot de passe',
+  '/app/profil': 'Mon profil',
   '/app/systeme': 'État du système',
 }
 
@@ -133,12 +135,12 @@ export function AppLayout() {
                     </div>
                     <div className="py-1">
                       <Link
-                        to="/app/mot-de-passe"
+                        to="/app/profil"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2 px-4 py-2 text-sm text-texte hover:bg-gray-50"
                       >
-                        <IconBase name="key" size={16} /> Mon mot de passe
+                        <IconBase name="user" size={16} /> Mon profil
                       </Link>
                     </div>
                     <div className="border-t border-bordure py-1">

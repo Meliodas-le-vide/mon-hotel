@@ -29,6 +29,7 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
 | DEC-019 | Écran des chambres : couleurs et icônes des états (corrige DEC-018) | Libre en bleu (`info`), Occupée en vert (`success`) ; balai et clé à molette ; bouton d'état courant coloré | Propriétaire du projet | 26/12/2026 |
 | DEC-020 | Thème clair / sombre, en-tête du SPA et règle d'inspiration de la référence | Bouton soleil/lune mémorisé, en-tête de la référence sans « View site », langue ni notifications, règle dans `.clinerules/projet.md` | Propriétaire du projet | 27/12/2026 |
 | DEC-021 | Lot 3 : clients, réservations, disponibilité et « Mon profil » | Une réservation = une chambre ; statuts, annulation sans frais, non-présentation manuelle ; Nuit 22h→12h ; montant estimé Nuit seulement ; maintenance ; API profil ; Q04/Q05/Q06/Q19 closes | Propriétaire du projet | 27/12/2026 |
+| DEC-022 | Frontend du lot 3 : clients en cartes, réservations, « Mon profil » | Cartes clients sans niveaux Gold/Silver ; liste filtrable, Nuit 22h→12h, création de client inline, chambres disponibles seules ; `/app/profil` remplace `/app/mot-de-passe` | Propriétaire du projet | 27/12/2026 |
 
 ---
 
@@ -274,6 +275,20 @@ Règle appliquée (§23.1 du cahier des charges) : aucune règle métier et aucu
   - **Audits** : `client.created`, `client.updated`, `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`, `user.profile_updated`.
 - **Validée par :** propriétaire du projet — **Date :** 27/12/2026.
 - **Sections concernées :** §2.3, §5.4, §5.5, §13.1, §15.2, §15.3, §18, §24 (Q04, Q05, Q06, Q19).
+
+## DEC-022 — Frontend du lot 3 : clients en cartes, réservations et « Mon profil » (design de la référence)
+
+- **Question :** comment présenter les écrans clients, réservations et « Mon profil » en s'inspirant de `_references/hotel-react` (clair/sombre, téléphone et tablette), avec nos couleurs et sans reprendre sa logique ?
+- **Décision retenue :**
+  - **Clients (`/app/clients`, `clients.manage`)** : cartes inspirées de `GuestCard` — avatar à initiales (56 px), **nom**, **téléphone**, **nombre de réservations**, chevron ; grille `grid gap-4 sm:grid-cols-2 xl:grid-cols-3` ; **sans niveaux Gold/Silver** ni e-mail sur la carte ; recherche (nom, téléphone) et pagination ; clic → fiche client (fenêtre : coordonnées, notes, historique des réservations) avec « Modifier » ; bouton « Nouveau client » (formulaire : nom et téléphone obligatoires, reste facultatif).
+  - **Réservations (`/app/reservations`, `reservations.manage`)** : liste filtrable (recherche référence/client/téléphone, statut, période du/au) avec colonnes référence, client, chambre, période, montant estimé (« À calculer » si nul), statut en badge (`confirmee` bleu `info`, `arrivee` vert `success`, `annulee` gris, `non_presentee` orange `warning`) et actions sur les réservations confirmées : **Modifier**, **Annuler** (fenêtre de confirmation avec motif facultatif), **Non présentée** (`ConfirmDialog`).
+  - **Formulaire de réservation** : client choisi dans une liste recherchable, **créable sans quitter le formulaire** (groupe « Nouveau client » : nom, prénom, téléphone, e-mail → création et sélection automatiques) ; dates et heures obligatoires ; **bouton « Nuit »** qui remplit l'arrivée à 22:00 le jour choisi (ou aujourd'hui) et le départ à 12:00 le lendemain, heures modifiables ; **seules les chambres disponibles** sur la période sont proposées (appel `availability`), avertissement de maintenance affiché, chambre actuelle conservée en modification ; **montant estimé** affiché uniquement pour la formule Nuit (tarif × nuits), sinon « À calculer » ; les avertissements renvoyés par l'API sont affichés en notification.
+  - **« Mon profil » (`/app/profil`)** : remplace `/app/mot-de-passe` (redirection conservée) ; inspiré de la page de paramètres de la référence : avatar, nom et rôle **en lecture seule**, **e-mail et téléphone modifiables** (`PATCH /api/profile`, mise à jour immédiate de la session), **changement du mot de passe** dans le même écran ; toujours imposé à la première connexion.
+  - **Horaires métier** : les champs date-heure manipulent les heures du fuseau métier (Africa/Abidjan = UTC) et envoient des horodatages ISO explicites (`+00:00`), indépendamment du fuseau du poste.
+  - **Navigation** : section « Hôtel » → Chambres, Réservations, Clients (selon permissions) ; menu utilisateur → « Mon profil » ; raccourcis d'accueil mis à jour.
+  - **Aucune nouvelle permission** ; tous les contrôles restent côté Laravel.
+- **Validée par :** propriétaire du projet — **Date :** 27/12/2026.
+- **Sections concernées :** §4.1, §4.2, §5.4, §5.5, §5.6, §13.3, §14.4 ; complète DEC-014, DEC-020 et DEC-021.
 
 ---
 

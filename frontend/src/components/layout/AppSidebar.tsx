@@ -32,6 +32,12 @@ export function AppSidebar({ collapsed, mobileOpen, onCollapse, onCloseMobile }:
   if (can('rooms.view')) {
     hotelItems.push({ to: '/app/chambres', label: 'Chambres', icon: 'layout-grid' })
   }
+  if (can('reservations.manage')) {
+    hotelItems.push({ to: '/app/reservations', label: 'Réservations', icon: 'calendar' })
+  }
+  if (can('clients.manage')) {
+    hotelItems.push({ to: '/app/clients', label: 'Clients', icon: 'users' })
+  }
 
   const adminItems: NavItem[] = []
 

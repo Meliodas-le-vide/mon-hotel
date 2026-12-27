@@ -5,8 +5,8 @@ import { buttonClasses } from '../../components/ui/buttonStyles'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useAuth } from './authContext'
 
-/** Écran imposé tant que le mot de passe temporaire n'a pas été changé (DEC-012). */
-export const FORCED_PASSWORD_PATH = '/app/mot-de-passe'
+/** Écran imposé tant que le mot de passe temporaire n'a pas été changé (DEC-012, DEC-022). */
+export const FORCED_PASSWORD_PATH = '/app/profil'
 
 function FullPageLoader() {
   return (

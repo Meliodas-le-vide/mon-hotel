@@ -7,7 +7,7 @@ Application web interne en français destinée à un établissement unique : hô
 
 ## État du projet
 
-**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Lot 2 — chambres, états, paramètres : terminé le 26/12/2026** (backend et frontend : écran `/app/chambres` ; données réelles des chambres : DEC-015 ; droits et règle de l'état « Occupée » : DEC-016 ; ergonomie mobile et parcours réception : DEC-017 ; alignement visuel sur la capture de référence : DEC-018 ; couleurs et icônes des états : DEC-019).
+**Lot 0 — initialisation du socle : terminé le 26/12/2026** (tag `lot-0` poussé sur le commit `d013daf`). **Lot 1 — comptes, rôles, permissions, audit : terminé le 26/12/2026** (backend et frontend ; design : [`docs/DESIGN.md`](docs/DESIGN.md) ; contrats API : [`docs/API.md`](docs/API.md)). **Lot 2 — chambres, états, paramètres : terminé le 26/12/2026** (backend et frontend : écran `/app/chambres` ; données réelles des chambres : DEC-015 ; droits et règle de l'état « Occupée » : DEC-016 ; ergonomie mobile et parcours réception : DEC-017 ; alignement visuel sur la capture de référence : DEC-018 ; couleurs et icônes des états : DEC-019). **Lot 3 — clients et réservations : terminé le 27/12/2026** (backend et frontend : écrans `/app/clients`, `/app/reservations`, `/app/profil` ; DEC-021, DEC-022).
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
@@ -22,20 +22,20 @@ Application web interne en français destinée à un établissement unique : hô
 
 Le tag Git `lot-0` (DEC-007) a été créé et poussé sur le commit de clôture `d013daf`.
 
-Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon mot de passe, état du système).
+Le lot 1 est en place de bout en bout : authentification Sanctum (nom d'utilisateur court, mot de passe temporaire, 5 tentatives/minute), comptes, rôles fixes, permissions granulaires, journal d'audit, et les écrans correspondants du SPA (connexion, accueil, utilisateurs, rôles & permissions, audit, mon profil, état du système).
 
 Le **lot 2** est en place de bout en bout : les 20 chambres réelles (noms uniques, 2 catégories de 10 : « En bas » / « En haut »), la grille tarifaire du §5.3 par catégorie, les états Libre / Occupée / À nettoyer / En maintenance, les permissions `rooms.view`, `rooms.manage` et `rooms.status`, l'audit des modifications, et l'écran **Chambres** (`/app/chambres`) : plan des chambres en deux sections, pensé pour téléphone et tablette ; la réception change l'état en deux clics sans pouvoir renommer une chambre, et l'état « Occupée » n'est jamais choisi à la main (DEC-016, DEC-017).
 
 Après validation du lot 2 (tag `lot-2`) : **thème clair / sombre** mémorisé (bouton soleil/lune dans l'en-tête) et en-tête aligné sur la référence `hotel-react` (DEC-020), validés par le propriétaire. Nom officiel confirmé : **KLAMMAN Hôtel** (DEC-006, Q19 close).
 
-**Lot 3 — clients et réservations : backend terminé le 27/12/2026** (DEC-021) : fiches clients, réservations (une chambre, statuts, annulation sans frais, non-présentation manuelle), disponibilité avec règle de maintenance, montant estimé pour la Nuit, et API « Mon profil » (e-mail et téléphone modifiables, nom et rôles en lecture seule). Le frontend du lot 3 (dont « Clients en cartes » et « Mon profil ») reste à livrer ; les lots 4 à 11 suivront l'ordre prévu au §20 du cahier des charges.
+**Lot 3 — clients et réservations : terminé le 27/12/2026** (backend et frontend ; DEC-021, DEC-022) : fiches clients, réservations (une chambre, statuts, annulation sans frais, non-présentation manuelle, bouton « Nuit » 22h → 12h le lendemain, montant estimé pour la Nuit ou « À calculer »), disponibilité avec règle de maintenance (chambres disponibles seules proposées), et **Mon profil** (`/app/profil` : e-mail et téléphone modifiables, nom et rôle en lecture seule, changement du mot de passe). Écrans : **Clients** en cartes (`/app/clients`), **Réservations** filtrables (`/app/reservations`) et **Mon profil**, en thème clair et sombre, pensés pour téléphone et tablette. Les lots 4 à 11 suivront l'ordre prévu au §20 du cahier des charges.
 
 ## Documentation
 
 | Document | Contenu |
 | --- | --- |
 | [`docs/Cahier_des_charges_Hotel_V1_2.md`](docs/Cahier_des_charges_Hotel_V1_2.md) | Référence fonctionnelle |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-021) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Journal des décisions (DEC-001 à DEC-022) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system validé et implémenté : palette jaune foncé + gris, composants, écrans |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture du socle, flux d'une requête, outillage |
 | [`docs/API.md`](docs/API.md) | Contrats HTTP existants et conventions |
@@ -103,7 +103,7 @@ La procédure d'installation complète du poste (MySQL, `.env`, dépannage) est 
 
 ## Frontend — démarrage local (lots 0, 1 et 2)
 
-Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Elle propose l'écran de connexion et l'espace interne (8 écrans) : Accueil, **Chambres** (lot 2 : plan des chambres en deux sections, états et tarifs par catégorie), Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système — chacun filtré par les permissions du rôle (design : `docs/DESIGN.md`). Le **thème clair / sombre** se bascule avec le bouton soleil/lune de l'en-tête et le choix est mémorisé dans le navigateur (DEC-020).
+Le frontend est une SPA React 19 + Vite 8 + TypeScript + Tailwind CSS 4 (`frontend/`). Elle propose l'écran de connexion et l'espace interne : Accueil, **Chambres** (lot 2 : plan des chambres en deux sections, états et tarifs par catégorie), **Réservations** (lot 3 : liste filtrable, création/modification avec bouton « Nuit », annulation, non-présentation), **Clients** (lot 3 : cartes avec initiales, nom, téléphone, nombre de réservations), Utilisateurs, Rôles & permissions, Journal d'audit, **Mon profil** (e-mail et téléphone modifiables, nom et rôle en lecture seule, mot de passe), État du système — chacun filtré par les permissions du rôle (design : `docs/DESIGN.md`). Le **thème clair / sombre** se bascule avec le bouton soleil/lune de l'en-tête et le choix est mémorisé dans le navigateur (DEC-020).
 
 **Prérequis** : Node.js 26 (`.nvmrc` et champ `engines` du `package.json` — DEC-003) et le backend démarré sur `http://localhost:8000`.
 
@@ -119,7 +119,7 @@ npm run build          # vérification TypeScript + build de production (dist/)
 npm run check          # tout : format, lint, tests et build
 ```
 
-- **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000) : écran de connexion, puis espace interne (Accueil, Chambres, Utilisateurs, Rôles & permissions, Journal d'audit, Mon mot de passe, État du système) selon le rôle.
+- **Page à ouvrir dans le navigateur :** <http://localhost:5173> (backend lancé en parallèle sur le port 8000) : écran de connexion, puis espace interne (Accueil, Chambres, Réservations, Clients, Utilisateurs, Rôles & permissions, Journal d'audit, Mon profil, État du système) selon le rôle.
 - Le SPA n'appelle jamais l'API en direct : le proxy Vite relaie `/api` et `/sanctum` vers `http://localhost:8000`, ce qui garde le cookie de session Sanctum sur une seule origine (décision DEC-005). La cible du proxy se change avec la variable d'environnement `VITE_API_PROXY_TARGET`.
 - Si le backend n'est pas démarré, l'écran affiche l'état « erreur » en français et un bouton « Réessayer » (cahier des charges §4.2).
 - Tous les appels HTTP passent par `src/services/api/` (`fetch` avec `credentials: 'include'`) ; le détail technique d'une erreur serveur n'est jamais affiché (§13.1).
@@ -131,12 +131,12 @@ Outils installés : React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0, Tail
 
 ## Qualité et tests
 
-| Périmètre | Commande | Résultat (lot 3 backend) |
+| Périmètre | Commande | Résultat (lot 3 terminé) |
 | --- | --- | --- |
 | Tests backend | `& $php artisan test` | 94 tests, 785 assertions |
 | Style backend | `& $php $composer lint` | Pint conforme |
 | Analyse backend | `& $php $composer analyse` | PHPStan niveau 5 : 0 erreur |
-| Frontend (tout) | `npm run check` | Prettier, ESLint, 45 tests, build : OK |
+| Frontend (tout) | `npm run check` | Prettier, ESLint, 57 tests, build : OK |
 
 Le détail des scénarios et les résultats observés sont dans [`docs/RECETTE.md`](docs/RECETTE.md) ; l'état d'avancement est suivi dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 

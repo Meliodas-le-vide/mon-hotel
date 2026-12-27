@@ -181,7 +181,7 @@ Les composants vivront dans `frontend/src/components/ui/` (génériques) et `fro
 ### 5.5 Icônes
 
 - `IconBase` : SVG 24×24, `fill="none"`, `stroke="currentColor"`, épaisseur 1,8, tailles 12 à 26 px, comme la référence — **jeu d'icônes interne**, sans dépendance externe.
-- Icônes nécessaires au lot 1 : `menu`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `logout`, `log-in`, `user`, `users`, `shield`, `shield-check`, `lock`, `eye`, `eye-off`, `key`, `check`, `plus`, `edit`, `trash`, `search`, `filter`, `refresh-cw`, `info`, `clock`, `file-text`, `settings`, `concierge-bell` (icône provisoire de l'établissement). Icônes ajoutées au lot 2 : `layout-grid`, `bed`, `broom` (balai), `wrench` (clé à molette), `layers` (en-têtes de catégorie), `tag` (tarifs). Icônes ajoutées avec le thème (DEC-020) : `sun`, `moon`. Les autres icônes ne seront ajoutées qu'à l'usage.
+- Icônes nécessaires au lot 1 : `menu`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `logout`, `log-in`, `user`, `users`, `shield`, `shield-check`, `lock`, `eye`, `eye-off`, `key`, `check`, `plus`, `edit`, `trash`, `search`, `filter`, `refresh-cw`, `info`, `clock`, `file-text`, `settings`, `concierge-bell` (icône provisoire de l'établissement). Icônes ajoutées au lot 2 : `layout-grid`, `bed`, `broom` (balai), `wrench` (clé à molette), `layers` (en-têtes de catégorie), `tag` (tarifs). Icônes ajoutées avec le thème (DEC-020) : `sun`, `moon`. Icônes ajoutées au lot 3 (DEC-022) : `phone`, `mail`, `calendar`. Les autres icônes ne seront ajoutées qu'à l'usage.
 
 ## 6. Patterns d'écran (inspirés de la référence)
 
@@ -197,6 +197,15 @@ Repris de `RoomMapPage` / `RoomStatusTile` / `StatusLegend` de la référence, a
 - **Règle DEC-016** : l'état « Occupée » n'est jamais proposé au choix (il viendra du check-in, lot 4) et une chambre actuellement occupée n'offre aucun changement d'état manuel (options désactivées avec explication).
 - **Tarifs par catégorie** (§5.3) : consultables depuis l'écran des chambres (grille Horaire 1h/2h/3h, Repos, Nuit, Séjour 24h pour chaque catégorie).
 - **Implémentation : livrée au lot 2** — écran `/app/chambres` (`frontend/src/features/rooms/`), section de navigation « Hôtel → Chambres » (DEC-017).
+
+### 6.3 Clients en cartes, réservations et profil — écrans du lot 3 (DEC-022)
+
+Inspirés de `GuestsPage`/`GuestCard`, `ReservationsPage`/`FilterBar` et de la page de paramètres de la référence, adaptés à nos jetons et à nos données :
+
+- **Clients (`/app/clients`)** : barre de recherche (`rounded-xl border bg-surface p-3`, champ + « Rechercher »), compteur « N clients », **grille de cartes** `grid gap-4 sm:grid-cols-2 xl:grid-cols-3`. Carte (bouton) : `flex w-full items-center gap-4 rounded-2xl border border-bordure bg-surface p-4 shadow-theme-sm transition hover:shadow-theme-md`, `Avatar` à initiales `lg` (56 px), **nom** en gras, ligne secondaire avec icône `phone` + téléphone et icône `bed` + « N réservation(s) », chevron à droite. **Pas de niveaux Gold/Silver.** Clic → fenêtre « Fiche client » (avatar, coordonnées, notes, historique des réservations avec badge de statut, bouton « Modifier »). Pagination en bas.
+- **Réservations (`/app/reservations`)** : barre de filtres (recherche référence/client/téléphone, statut, période « Du »/« Au », boutons « Filtrer » et « Réinitialiser ») ; `DataTable` (référence, client, chambre, période, montant estimé ou « À calculer », statut en `Badge` à point, actions) ; sur une réservation **confirmée** : « Modifier », « Annuler » (fenêtre de confirmation avec motif facultatif), « Non présentée » (`ConfirmDialog`) ; pagination. Statuts : **Confirmée** `info` (bleu), **Arrivée** `success` (vert), **Annulée** `gray`, **Non présentée** `warning` (orange).
+- **Formulaire de réservation** (`ModalBase` `lg`) : sections encadrées `rounded-xl border p-3` — **Client** (recherche + liste, bouton « Nouveau client » ouvrant un groupe de création : nom, prénom, téléphone, e-mail → « Créer et sélectionner »), **Dates et heures** (champs `datetime-local` + bouton **« Nuit »** en icône lune : 22:00 le jour choisi ou aujourd'hui → 12:00 le lendemain ; heures modifiables), **Chambre** (seules les chambres `available` de `GET /api/availability` sont proposées ; avertissement de maintenance en encart `warning` ; mention « À calculer » ou montant estimé pour la Nuit), **Notes** (`Textarea`).
+- **« Mon profil » (`/app/profil`)** : deux cartes côte à côte (`grid gap-6 xl:grid-cols-2`) — profil (avatar `lg`, nom, identifiant, badges de rôles ; champs **Nom** et **Rôle** désactivés en lecture seule ; **E-mail** et **Téléphone** modifiables ; bouton « Enregistrer le profil ») et mot de passe (mot de passe actuel, nouveau, confirmation ; bouton « Enregistrer le mot de passe »). Bandeau « Changement obligatoire » en première connexion ; écran imposé tant que le mot de passe temporaire n'est pas changé.
 
 ### 6.2 États d'écran et retours utilisateur
 
@@ -217,15 +226,15 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 | `/app/utilisateurs` | Utilisateurs | `DataTable` (nom, identifiant, e-mail, rôles en badges, état Actif/Inactif badge, actions) ; recherche + pagination ; bouton « Nouveau compte » ; fenêtre de création/édition (nom, identifiant, e-mail facultatif, rôles à cocher, mot de passe initial ou réinitialisation) ; activation/désactivation par `ConfirmDialog` | Administrateur uniquement |
 | `/app/roles` | Rôles & permissions | Les 6 rôles fixes avec leur libellé ; **matrice de permissions** groupée par module (lignes) × rôles (colonnes), cases à cocher, en-tête de colonnes collant, bouton « Enregistrer » + `ConfirmDialog` rappelant l'impact ; le rôle bar ne propose jamais l'imputation sur chambre (DEC-009) | Administrateur uniquement |
 | `/app/audit` | Journal d'audit | `DataTable` paginée : date/heure, utilisateur, action, entité, identifiant ; filtres utilisateur / action / période ; clic sur une ligne → fenêtre de détail (anciennes et nouvelles valeurs) | Administrateur et gérant |
-| `/app/mot-de-passe` | Mon mot de passe | Formulaire : mot de passe actuel, nouveau, confirmation ; règles affichées (10 caractères minimum) ; succès → toast et retour à l'accueil ; **écran imposé à la première connexion** ou après réinitialisation par l'administrateur | Tout utilisateur connecté |
+| `/app/profil` | Mon profil | Nom et rôle en **lecture seule** ; e-mail et téléphone **modifiables** (`PATCH /api/profile`) ; **changement du mot de passe** (actuel, nouveau, confirmation ; 10 caractères minimum) sur le même écran ; succès → toast (et retour à l'accueil après changement du mot de passe) ; **écran imposé à la première connexion** ou après réinitialisation par l'administrateur ; l'ancienne route `/app/mot-de-passe` redirige vers `/app/profil` (DEC-022) | Tout utilisateur connecté |
 | `/app/systeme` | État du système | Écran du lot 0 déplacé ici (badge « API joignable », détails, bouton « Vérifier à nouveau ») | Administrateur |
 
 **Navigation de la barre latérale** (seuls les écrans livrés sont affichés, sections prêtes pour la suite — décision DEC-014) :
 
 - **Pilotage** : Accueil.
-- **Hôtel** : Chambres (admin, gérant, réception) — ajoutée au lot 2.
+- **Hôtel** : Chambres (lot 2), Réservations et Clients (lot 3) — admin, gérant, réception selon permissions.
 - **Administration** : Utilisateurs (admin), Rôles & permissions (admin), Audit (admin, gérant), État du système (admin).
-- Pied : Mon mot de passe (menu utilisateur), Déconnexion.
+- Pied : Mon profil (menu utilisateur), Déconnexion.
 - Les sections Restaurant, Bar, Stocks, Finances, Rapports du §4.1 seront ajoutées à leur lot, sans afficher d'entrée morte.
 
 ### 7.1 Écran du lot 2 — Chambres
@@ -234,12 +243,20 @@ Routes : `/connexion` pour la connexion, espace interne sous `/app/...` (décisi
 | --- | --- | --- | --- |
 | `/app/chambres` | Chambres | Synthèse par état (Libres, Occupées, À nettoyer, En maintenance — compteurs et légende) ; sections « En bas » et « En haut » avec tarif de nuit ; tuiles des 20 chambres (nom, icône et libellé d'état) ; fenêtre de détail : changement d'état en un clic (sans « Occupée », options désactivées pour une chambre occupée) et renommage si autorisé ; bouton « Tarifs par catégorie » (grille §5.3) | `rooms.view` ; renommage : `rooms.manage` ; changement d'état : `rooms.status` |
 
+### 7.2 Écrans du lot 3
+
+| Route | Écran | Contenu et actions | Accès |
+| --- | --- | --- | --- |
+| `/app/clients` | Clients | Cartes (initiales, nom, téléphone, nombre de réservations), recherche et pagination ; fiche client avec historique des réservations ; création / modification ; aucun niveau Gold/Silver | `clients.manage` |
+| `/app/reservations` | Réservations | Liste filtrable (recherche, statut, période) ; création / modification (bouton « Nuit » 22h → 12h, chambres disponibles seules, client créable dans le formulaire, montant estimé Nuit ou « À calculer ») ; annulation confirmée avec motif facultatif ; non-présentation confirmée | `reservations.manage` |
+| `/app/profil` | Mon profil | Nom et rôle en lecture seule, e-mail et téléphone modifiables, changement du mot de passe ; imposé à la première connexion ; `/app/mot-de-passe` redirige vers `/app/profil` | Tout utilisateur connecté |
+
 ## 8. Limites et éléments non repris de la référence
 
 - Pas de sélecteur de langue, pas de notifications, pas de recherche globale (le **mode sombre** est disponible depuis DEC-020 : bouton soleil/lune dans l'en-tête, choix mémorisé).
 - Pas de page publique de réservation, pas de PWA, pas de graphiques.
 - Pas de stores Zustand ni de données fictives importées : les données viennent uniquement de l'API Laravel.
-- Les composants listés ci-dessus qui ne servent pas encore (`KpiCard`, `Drawer`) ne seront créés qu'au lot où ils sont utilisés, conformément à la règle « pas de fichiers vides » (§14.3) — le présent document fixe leur apparence pour éviter toute dérive. Les tuiles du plan des chambres ont été créées au lot 2 (`RoomStatusTile`).
+- Les composants listés ci-dessus qui ne servent pas encore (`KpiCard`, `Drawer`) ne seront créés qu'au lot où ils sont utilisés, conformément à la règle « pas de fichiers vides » (§14.3) — le présent document fixe leur apparence pour éviter toute dérive. Les tuiles du plan des chambres ont été créées au lot 2 (`RoomStatusTile`). Les écrans du lot 3 (fiche client, réservation, annulation, profil) utilisent des fenêtres `ModalBase` plutôt qu'un `Drawer`.
 
 ## 9. Implémentation prévue (après accord sur ce document)
 

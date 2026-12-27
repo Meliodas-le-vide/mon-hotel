@@ -175,6 +175,8 @@ Chaque entrée : `id`, `created_at` (ISO 8601 UTC, suffixe `+00:00`), `user` (`{
 
 **Audits** : `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`.
 
+**Écrans SPA (DEC-022)** : `/app/clients` (cartes, fiche et historique), `/app/reservations` (liste filtrable, formulaire avec bouton « Nuit », annulation, non-présentation), `/app/profil` (e-mail/téléphone modifiables, nom et rôle en lecture seule, mot de passe) — voir `DESIGN.md` §6.3 et §7.2.
+
 ### « Mon profil » — tout utilisateur connecté (mot de passe à jour)
 
 `PATCH /api/profile` — corps : `{ email?, phone? }` (chaque champ facultatif, `null` pour effacer ; e-mail valide et unique). Réponse `200` : `{ data: { …compte } }` (même forme que `/api/me`). **`name` et `roles` sont en lecture seule** : s'ils sont envoyés → `422` « Le champ nom ne peut pas être modifié ici. » / « Le champ rôles ne peut pas être modifié ici. ». Audit : `user.profile_updated`.

@@ -52,7 +52,7 @@ describe('Routage et gardes du SPA', () => {
 
     renderApp('/app')
 
-    expect(await screen.findByRole('heading', { name: 'Mon mot de passe' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mon profil' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Changement obligatoire')
     expect(screen.queryByText('Accès rapides')).not.toBeInTheDocument()
   })

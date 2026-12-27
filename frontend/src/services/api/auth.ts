@@ -8,6 +8,7 @@ export type AuthUser = {
   name: string
   username: string
   email: string | null
+  phone: string | null
   is_active: boolean
   must_change_password: boolean
   roles: RoleSummary[]
@@ -47,4 +48,19 @@ export async function changeOwnPassword(payload: ChangePasswordPayload): Promise
     method: 'PUT',
     body: JSON.stringify(payload),
   })
+}
+
+export type ProfilePayload = {
+  email?: string | null
+  phone?: string | null
+}
+
+/** « Mon profil » (DEC-021, DEC-022) : l'utilisateur modifie son e-mail et son téléphone. */
+export async function updateOwnProfile(payload: ProfilePayload): Promise<AuthUser> {
+  const data = await apiFetch<{ data: AuthUser }>('/api/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+
+  return data.data
 }

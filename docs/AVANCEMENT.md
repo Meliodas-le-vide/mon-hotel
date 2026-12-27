@@ -17,7 +17,7 @@ Journal d'avancement du projet, tenu à chaque étape (§23.2 du cahier des char
 
 Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 sur le commit de clôture `d013daf`, après vérification que tous les tests, le lint, l'analyse et le build passent.
 
-## Résultats des vérifications au 27/12/2026 (lot 3 backend terminé, frontend à venir)
+## Résultats des vérifications au 27/12/2026 (lot 3 terminé)
 
 | Vérification | Résultat |
 | --- | --- |
@@ -26,8 +26,8 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | Analyse backend (PHPStan niveau 5) | 0 erreur |
 | Format frontend (Prettier) | conforme |
 | Lint frontend (ESLint 10) | 0 erreur |
-| Tests frontend (Vitest + RTL) | **45 tests réussis (13 fichiers)** (35 lot 1 + 7 lot 2 + 3 thème/en-tête) |
-| Build frontend (`tsc -b` + `vite build`) | OK, 152 modules (police Outfit locale incluse) |
+| Tests frontend (Vitest + RTL) | **57 tests réussis (16 fichiers)** (14 nouveaux au lot 3 ; 2 tests « Mon mot de passe » remplacés par 4 tests « Mon profil ») |
+| Build frontend (`tsc -b` + `vite build`) | OK, 165 modules (police Outfit locale incluse) |
 | Démonstration de fin de lot 0 | 7 scénarios conformes (dont 1 vérification visuelle à confirmer) |
 | Démonstration backend lot 1 | 10 scénarios conformes (L1-01 à L1-10), voir [`RECETTE.md`](RECETTE.md) §5 |
 | Démonstration backend lot 2 | 8 scénarios conformes (L2-01 à L2-08), voir [`RECETTE.md`](RECETTE.md) §7 |
@@ -35,6 +35,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | Démonstration frontend lot 2 | 8 scénarios conformes (L2-09 à L2-16), voir [`RECETTE.md`](RECETTE.md) §7 |
 | Démonstration interface après lot 2 (DEC-020) | 3 scénarios conformes (L2-17 à L2-19), voir [`RECETTE.md`](RECETTE.md) §7.2 — thème et en-tête validés par le propriétaire |
 | Démonstration backend lot 3 | 11 scénarios conformes (L3-01 à L3-11), voir [`RECETTE.md`](RECETTE.md) §8 |
+| Démonstration frontend lot 3 | 10 scénarios conformes (L3-12 à L3-21), voir [`RECETTE.md`](RECETTE.md) §9 |
 
 ## Décisions prises
 
@@ -61,6 +62,7 @@ Le tag Git `lot-0` prévu par DEC-007 a été créé et poussé le 26/12/2026 su
 | DEC-019 | Écran des chambres : couleurs et icônes des états (Libre bleu, Occupée vert, balai, clé à molette, bouton d'état courant coloré) — corrige DEC-018 | 26/12/2026 |
 | DEC-020 | Thème clair / sombre mémorisé (soleil/lune), en-tête aligné sur la référence, règle d'inspiration frontend dans `.clinerules/projet.md` | 27/12/2026 |
 | DEC-021 | Lot 3 : clients, réservations (une chambre, statuts, annulation sans frais, non-présentation manuelle, Nuit 22h→12h, montant estimé Nuit), disponibilité/maintenance, API « Mon profil », Q04/Q05/Q06/Q19 closes | 27/12/2026 |
+| DEC-022 | Frontend du lot 3 : clients en cartes, réservations (filtres, Nuit, chambres disponibles, client inline, annulation/non-présentation), « Mon profil » (`/app/profil`) | 27/12/2026 |
 
 ## Questions ouvertes
 
@@ -120,9 +122,9 @@ Demandes du propriétaire (27/12/2026), sans nouvelle fonctionnalité métier, t
   - **en-tête** aligné sur la référence : titre d'écran à gauche, bouton de thème rond et menu utilisateur à droite ; sans « View site », langue ni notifications ; pas de recherche globale ;
   - règle « s'inspirer de `_references/hotel-react` sans reprendre stores, données ni logique, garder nos couleurs » ajoutée dans `.clinerules/projet.md` ;
   - tests : 3 nouveaux tests Vitest/RTL (45 au total, 13 fichiers), Prettier, ESLint et build (152 modules) au vert, démonstration L2-17 à L2-20 conforme ([`RECETTE.md`](RECETTE.md) §7.2).
-- **À venir (après avis du propriétaire)** : clients en cartes (initiales, nom, téléphone, nombre de réservations, pagination, sans niveaux Gold/Silver) ; « Mon mot de passe » devient « Mon profil » (sans photo ni notifications, rôle non modifiable par l'utilisateur) ; puis frontend du lot 3 (clients et réservations). **Thème et en-tête validés par le propriétaire le 27/12/2026.**
+- **Terminé (DEC-022)** : clients en cartes (initiales, nom, téléphone, nombre de réservations, recherche, pagination, sans niveaux Gold/Silver) et « Mon mot de passe » devenu « Mon profil » (`/app/profil` : e-mail et téléphone modifiables, nom et rôle en lecture seule, changement du mot de passe). **Thème et en-tête validés par le propriétaire le 27/12/2026.**
 
-## Lot 3 — Clients et réservations : **backend terminé, frontend à venir**
+## Lot 3 — Clients et réservations : **terminé le 27/12/2026 (backend et frontend)**
 
 - Périmètre (§20) : « Clients et réservations ». Condition de fin : « Disponibilité, création et annulation testées » — atteinte côté backend (scénarios H02 et H06 couverts par les tests).
 - **Décisions (DEC-021)** : une réservation = une chambre ; statuts `confirmee`, `arrivee` (lot 4), `annulee`, `non_presentee` ; annulation sans frais avant l'arrivée (ligne conservée, motif facultatif) ; non-présentation marquée à la main ; modification avec re-contrôle de disponibilité ; date et heure obligatoires (Nuit proposée 22h → 12h le lendemain) ; montant estimé indicatif calculé uniquement pour la Nuit (tarif × nuits), sinon « à calculer » ; fiche client nom + téléphone obligatoires, reste facultatif ; aucune nouvelle permission (`clients.manage`, `reservations.manage`) ; aucun client fictif seedé ; chambre en maintenance : refus le jour même, avertissement pour une date future ; **Q04, Q05, Q06 et Q19 closes** ; nom officiel « KLAMMAN Hôtel » (DEC-006, corrigé partout).
@@ -134,7 +136,13 @@ Demandes du propriétaire (27/12/2026), sans nouvelle fonctionnalité métier, t
   - audits : `client.created`, `client.updated`, `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.no_show`, `user.profile_updated` ;
   - tests : 25 nouveaux tests (94 au total, 785 assertions) — `ClientsApiTest`, `ReservationsApiTest`, `ReservationAvailabilityApiTest`, `ProfileApiTest` ; Pint et PHPStan au vert ; base de développement migrée (0 client, 0 réservation) ;
   - démonstration L3-01 à L3-11 conforme ([`RECETTE.md`](RECETTE.md) §8).
-- **Frontend : à venir** : écran clients en cartes (initiales, nom, téléphone, nombre de réservations, pagination), écran réservations (liste filtrable, création avec disponibilité et avertissement maintenance, modification, annulation avec confirmation, non-présentation), « Mon mot de passe » transformé en « Mon profil » (capture 3, sans photo ni notifications, rôle non modifiable), tests Vitest/RTL.
+- **Frontend : terminé** le 27/12/2026 (DEC-022) :
+  - services `src/services/api/clients.ts` et `reservations.ts`, session complétée (`phone`, `updateProfile`), libellés d'audit du lot 3, helpers de dates métier (fuseau Africa/Abidjan), icônes `phone`, `mail`, `calendar`, `Avatar` `lg`, `Textarea` ;
+  - écran `/app/clients` : cartes (initiales, nom, téléphone, nombre de réservations), recherche, pagination, fiche client avec historique, création/modification ;
+  - écran `/app/reservations` : liste filtrable (recherche, statut, période), création/modification (bouton « Nuit » 22h → 12h le lendemain, seules les chambres disponibles proposées, avertissement maintenance, client créable dans le formulaire, montant estimé Nuit ou « À calculer »), annulation avec confirmation et motif facultatif, non-présentation confirmée ;
+  - écran `/app/profil` (remplace `/app/mot-de-passe`, redirection conservée) : nom et rôle en lecture seule, e-mail et téléphone modifiables, changement du mot de passe ;
+  - navigation : « Hôtel » → Chambres, Réservations, Clients ; menu utilisateur → « Mon profil » ; raccourcis d'accueil ;
+  - tests : 14 nouveaux tests Vitest/RTL (57 au total, 16 fichiers), Prettier, ESLint et build (165 modules) au vert, démonstration L3-12 à L3-21 conforme ([`RECETTE.md`](RECETTE.md) §9).
 - **Hors périmètre du lot 3** : séjours, check-in/check-out et moteur tarifaire (lot 4), factures et paiements (lot 5), extension de la disponibilité aux séjours (lot 4).
 
 ## Tag `lot-0` (créé)

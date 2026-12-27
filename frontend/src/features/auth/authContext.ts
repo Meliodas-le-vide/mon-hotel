@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-import type { AuthUser, ChangePasswordPayload } from '../../services/api/auth'
+import type { AuthUser, ChangePasswordPayload, ProfilePayload } from '../../services/api/auth'
 
 export type AuthContextValue = {
   user: AuthUser | null
@@ -9,6 +9,7 @@ export type AuthContextValue = {
   logout: () => Promise<void>
   refresh: () => void
   changePassword: (payload: ChangePasswordPayload) => Promise<void>
+  updateProfile: (payload: ProfilePayload) => Promise<void>
   can: (permission: string) => boolean
   isAdmin: boolean
 }
